@@ -18,6 +18,7 @@
   const randInt = (n) => Math.floor(Math.random() * n);
   const delay = (ms) => new Promise((r) => setTimeout(r, ms));
   const isTouch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  const compactUI = () => window.innerWidth <= 560;   // 모바일: 인사(하이파이브) 바는 띄우지 않아요
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 공간 없음 */ } },
@@ -1313,8 +1314,9 @@
       if (nearPerson && nearPerson.el) nearPerson.el.classList.remove('near-me');
       nearPerson = best;
       if (best) { best.el.classList.add('near-me'); $('iaName').textContent = best.name + '님과'; }
-      $('interact').hidden = !best;
+      $('interact').hidden = !best || compactUI();
     }
+    if (compactUI() && !$('interact').hidden) $('interact').hidden = true;
     // 들어가기 버튼: 쉼터 근처 + 모달 없음 + 인사 바가 안 떠 있을 때만 (버튼 겹침 방지)
     $('enterBtn').hidden = !(nearZone && !open && $('interact').hidden);
     $('talkBtn').hidden = !(nearRes && !nearZone && !open && $('interact').hidden);

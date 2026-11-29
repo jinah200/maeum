@@ -1445,3 +1445,45 @@ body:not(.t-night) .sky-lan .sl-halo { opacity: .55; }
   .rename-pill { padding: 7px 9px; flex: none; }
   .visitor-badge { display: none; }
 }
+
+/* ===================================================================
+   v21 — 모바일 가독성
+   =================================================================== */
+@media (max-width: 560px) {
+  /* 인사(하이파이브) 바는 모바일에서 숨겨요 */
+  #interact { display: none !important; }
+  .interact:not([hidden]) ~ .gift-btn, .interact:not([hidden]) ~ .talk-btn { bottom: calc(112px + env(safe-area-inset-bottom)); }
+
+  /* 이름표: 크고 또렷하게, 멀리 있는 사람은 숨겨서 덜 복잡하게 */
+  .person .p-label { font-size: 12.5px; padding: 3px 10px; background: rgba(255,252,246,.94); color: #3f3527; }
+  body.t-night .person .p-label { background: rgba(32,40,66,.9); color: #f1f4ff; }
+  .person.me .p-label { background: #fff1cf; color: #3f3527; }
+  .person.far .p-label { opacity: 0; }
+  .person .bubble { font-size: 12.5px; }
+
+  /* 쉼터 이름표 */
+  .lm-label { font-size: .86rem; padding: 4px 12px; }
+
+  /* 아래 메뉴 글자 */
+  .dock-name { font-size: .84rem; }
+  .dock-sub { font-size: .66rem; }
+  body.t-night .dock-sub { color: #d3daf0; }
+
+  /* 안내 문구(토스트)·버튼 */
+  .toast { font-size: .95rem; line-height: 1.5; padding: 11px 16px; bottom: 124px; }
+  .enter-btn, .gift-btn, .talk-btn { font-size: 1.02rem; padding: 13px 22px; }
+
+  /* 장식은 은은하게(글자가 잘 보이도록) */
+  .motes { opacity: .45; }
+  body.t-night .motes { opacity: .6; }
+  .snow { opacity: .7; }
+  .sky-lan .sl-tip { display: none; }
+
+  /* 창(모달) 글자 */
+  .modal { font-size: 15.5px; }
+  .modal-desc { font-size: .9rem; line-height: 1.6; }
+}
+@media (max-width: 560px) {
+  /* 같은 자리에 서도 이름표가 겹치지 않게 */
+  .person.near-me:not(.me) .p-label { bottom: 138px; }
+}
