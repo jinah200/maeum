@@ -13,6 +13,10 @@
   const cfg = window.CONFIG || {};
   const sheetMode = !!cfg.APPS_SCRIPT_URL;
   const $ = (id) => document.getElementById(id);
+  // 언어: 영어일 때 L(한국어, English) 는 English 를, TR() 은 사전 번역을 돌려줘요
+  const I18 = window.I18N || { en: false, L: (k) => k, tr: (k) => k };
+  const L = (ko, en) => I18.L(ko, en);
+  const TR = (s) => I18.tr(s);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
   const randInt = (n) => Math.floor(Math.random() * n);
@@ -31,8 +35,10 @@
   /* ===================== 상수 ===================== */
   const W = 6380, SPEED = 250, DSPEED = 0.85, NEAR = 130, STAR_AT = 5;
   const KIND_HOPE = '바람', KIND_LETGO = '내려놓기';
-  const ADJ = ['느린', '따뜻한', '조용한', '포근한', '맑은', '다정한', '싱그러운', '잔잔한', '반짝이는', '수줍은', '너그러운', '차분한', '말랑한', '산뜻한', '고요한', '부드러운'];
-  const NOUN = ['걸음', '바람', '새벽', '구름', '오솔길', '햇살', '이슬', '나뭇잎', '달빛', '시냇물', '솔방울', '민들레', '별빛', '도토리', '꽃잎', '숲길'];
+  const ADJ = L(['느린', '따뜻한', '조용한', '포근한', '맑은', '다정한', '싱그러운', '잔잔한', '반짝이는', '수줍은', '너그러운', '차분한', '말랑한', '산뜻한', '고요한', '부드러운'],
+    ['Slow', 'Warm', 'Quiet', 'Cozy', 'Clear', 'Kind', 'Fresh', 'Calm', 'Sparkly', 'Shy', 'Gentle', 'Still', 'Soft', 'Breezy', 'Peaceful', 'Mellow']);
+  const NOUN = L(['걸음', '바람', '새벽', '구름', '오솔길', '햇살', '이슬', '나뭇잎', '달빛', '시냇물', '솔방울', '민들레', '별빛', '도토리', '꽃잎', '숲길'],
+    ['Step', 'Breeze', 'Dawn', 'Cloud', 'Trail', 'Sunbeam', 'Dew', 'Leaf', 'Moonlight', 'Brook', 'Pinecone', 'Dandelion', 'Starlight', 'Acorn', 'Petal', 'Path']);
   const EMO = ['', '👋', '💚', '😊', '🙏', '🙌'];
   const ZONES = [
     { id: 'plaza', x: 340, name: '쉼터 광장', short: '광장', icon: '🪧', tint: '#f4e7cf' },
@@ -50,12 +56,12 @@
     { id: 'hill', x: 6080, name: '별빛 언덕', short: '별빛 언덕', icon: '⭐', tint: '#e6def5' },
   ];
   const zoneById = (id) => ZONES.find((z) => z.id === id);
-  const PURPOSES = ['수업용', '일상 상식', '음악', '기타'];
+  const PURPOSES = L(['수업용', '일상 상식', '음악', '기타'], ['For class', 'Fun facts', 'Music', 'Other']);
   const PURPOSE_ICON = ['📚', '💡', '🎵', '🔗'];
   const LEVELS = ['유', '초', '중', '고'];
-  const LEVEL_NAME = ['유치원', '초등', '중등', '고등'];
+  const LEVEL_NAME = L(['유치원', '초등', '중등', '고등'], ['Kindergarten', 'Elementary', 'Middle', 'High']);
   const SUBJECTS = ['국', '수', '사', '과', '영', '음', '미', '체', '실', '기타'];
-  const SUBJECT_NAME = ['국어', '수학', '사회', '과학', '영어', '음악', '미술', '체육', '실과', '기타'];
+  const SUBJECT_NAME = L(['국어', '수학', '사회', '과학', '영어', '음악', '미술', '체육', '실과', '기타'], ['Korean', 'Math', 'Social Studies', 'Science', 'English', 'Music', 'Art', 'P.E.', 'Practical Arts', 'Other']);
 
   /* ===================== 나 ===================== */
   let sid = null;
@@ -75,7 +81,7 @@
       if (!Number.isInteger(v) || v < 0 || v >= LOOK_N[k]) return null;
       out[k] = v;
     }
-    if (typeof p.nm === 'string' && p.nm.trim()) out.nm = p.nm.trim().slice(0, 12);
+    if (typeof p.nm === 'string' && p.nm.trim()) out.nm = p.nm.trim().slice(0, 20);
     return out;
   }
   let profile = validProfile(store.get('ms_profile', null));
@@ -98,6 +104,10 @@
     present: { name: '숲 선물 열기', ico: '🎁', each: 1, max: 3 },
     talk: { name: '마을 친구와 이야기', ico: '💬', each: 1, max: 2 },
     ground: { name: '지금 여기 그라운딩', ico: '🖐️', each: 1, max: 2 },
+    awe: { name: '하늘 올려다보기', ico: '🌌', each: 1, max: 2 },
+    worry: { name: '걱정 상자 열어 보기', ico: '🗃️', each: 1, max: 2 },
+    defuse: { name: '생각 구름 띄우기', ico: '☁️', each: 1, max: 2 },
+    kind: { name: '오늘의 친절 미션', ico: '💛', each: 3, max: 3 },
     tap: { name: '탑돌이 한 바퀴', ico: '🗼', each: 1, max: 3 },
     gong: { name: '범종 소리 끝까지 듣기', ico: '🔔', each: 1, max: 3 },
     thanks: { name: '좋은 일 씨앗 심기', ico: '🌰', each: 2, max: 6 },
@@ -595,6 +605,16 @@
         f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.6; g.gain.value = 0.34;
         const lfo = ctx.createOscillator(); lfo.frequency.value = 0.18; const lg = ctx.createGain(); lg.gain.value = 180;
         lfo.connect(lg); lg.connect(f.frequency); lfo.start(); nodes.push(lfo);
+      } else if (kind === 'forest') {
+        // 숲: 나뭇잎 사이로 지나가는 바람 (천천히 커졌다 작아져요)
+        f.type = 'lowpass'; f.frequency.value = 900; f.Q.value = 0.4; g.gain.value = 0.16;
+        const lfo = ctx.createOscillator(); lfo.frequency.value = 0.07; const lg = ctx.createGain(); lg.gain.value = 0.1;
+        lfo.connect(lg); lg.connect(g.gain); lfo.start(); nodes.push(lfo);
+      } else if (kind === 'waves') {
+        // 파도: 8초쯤마다 밀려왔다 물러가요
+        f.type = 'lowpass'; f.frequency.value = 650; f.Q.value = 0.3; g.gain.value = 0.26;
+        const lfo = ctx.createOscillator(); lfo.frequency.value = 0.12; const lg = ctx.createGain(); lg.gain.value = 0.22;
+        lfo.connect(lg); lg.connect(g.gain); lfo.start(); nodes.push(lfo);
       } else {
         // 모닥불: 낮고 따뜻한 울림
         f.type = 'lowpass'; f.frequency.value = 360; g.gain.value = 0.5;
@@ -608,6 +628,20 @@
           noiseBurst(ambG, t, rand(0.015, 0.05), rand(0.06, 0.2), 'highpass', rand(1400, 3200), 0.5);
           if (Math.random() < 0.25) noiseBurst(ambG, t + 0.02, 0.02, 0.12, 'bandpass', rand(600, 1200), 1);
           timer = setTimeout(tick, rand(80, 500));
+        } else if (kind === 'forest') {
+          // 짹짹 — 멀리서 들리는 새소리
+          const n = 2 + randInt(3), base = rand(2300, 3400);
+          for (let i = 0; i < n; i++) {
+            const st = t + i * rand(0.09, 0.16), o = ctx.createOscillator(), bg = ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(base, st); o.frequency.exponentialRampToValueAtTime(base * rand(1.15, 1.45), st + 0.07);
+            bg.gain.setValueAtTime(0.0001, st); bg.gain.linearRampToValueAtTime(rand(0.012, 0.03), st + 0.015); bg.gain.exponentialRampToValueAtTime(0.0005, st + 0.1);
+            o.connect(bg); bg.connect(ambG); o.start(st); o.stop(st + 0.12);
+          }
+          timer = setTimeout(tick, rand(1400, 4200));
+        } else if (kind === 'waves') {
+          // 쏴— 부서지는 물거품
+          noiseBurst(ambG, t, rand(1.4, 2.4), rand(0.02, 0.04), 'highpass', rand(1800, 3000), 0.3);
+          timer = setTimeout(tick, rand(5500, 9000));
         } else if (kind === 'rain') {
           // 톡 — 부드러운 물방울
           noiseBurst(ambG, t, rand(0.04, 0.09), rand(0.015, 0.05), 'bandpass', rand(900, 2000), 1.2);
@@ -913,9 +947,9 @@
   }
   function renderBadge() {
     const parts = [];
-    if (sheetMode && presenceOk) parts.push('지금 <b>' + Number(online) + '</b>명 함께');
-    if (visitsToday) parts.push('오늘 ' + Number(visitsToday) + '명 다녀감');
-    $('visitorBadge').innerHTML = parts.length ? parts.join(' · ') : '오늘도 숲이 열려 있어요';
+    if (sheetMode && presenceOk) parts.push(L('지금 <b>' + Number(online) + '</b>명 함께', '<b>' + Number(online) + '</b> here now'));
+    if (visitsToday) parts.push(L('오늘 ' + Number(visitsToday) + '명 다녀감', Number(visitsToday) + ' visited today'));
+    $('visitorBadge').innerHTML = parts.length ? parts.join(' · ') : L('오늘도 숲이 열려 있어요', 'The forest is open today');
   }
   function renderDockSubs() {
     const set = (id, t) => { const e = $('sub-' + id); if (e) e.textContent = t; };
@@ -1036,9 +1070,9 @@
       e.style.setProperty('--sd', (7 + hashPos(w.id, 'd') * 6).toFixed(1) + 's');
       e.style.setProperty('--sdel', (-hashPos(w.id, 'e') * 6).toFixed(1) + 's');
       e.style.setProperty('--sw', (8 + hashPos(w.id, 'w') * 14).toFixed(0) + 'px');
-      e.setAttribute('aria-label', '염원 등불: ' + w.text.slice(0, 20));
+      e.setAttribute('aria-label', '염원 등불: ' + TR(w.text).slice(0, 30));
       e.innerHTML = '<span class="sl-halo"></span><span class="sl-body"><i class="sl-cap"></i><i class="sl-cap b"></i></span><span class="sl-tip"></span>';
-      e.querySelector('.sl-tip').textContent = w.text.length > 16 ? w.text.slice(0, 16) + '…' : w.text;
+      { const tx = TR(w.text), cut = I18.en ? 26 : 16; e.querySelector('.sl-tip').textContent = tx.length > cut ? tx.slice(0, cut) + '…' : tx; }
       e.addEventListener('click', (ev) => { ev.stopPropagation(); openPeek(w.id); });
       box.appendChild(e); skyLan.set(w.id, e);
     });
@@ -1091,16 +1125,16 @@
   }
 
   /* ===================== 모달 ===================== */
-  const MODALS = ['introModal', 'guideModal', 'breathModal', 'beadsModal', 'boardModal', 'wishModal', 'starsModal', 'shopModal', 'gardenModal', 'pondModal', 'rainModal', 'walletModal', 'bookModal', 'mapModal', 'linksModal', 'linkFormModal', 'musicModal', 'seasonModal', 'readingModal', 'templeModal', 'giftModal', 'talkModal'];
+  const MODALS = ['introModal', 'guideModal', 'breathModal', 'beadsModal', 'boardModal', 'wishModal', 'starsModal', 'shopModal', 'gardenModal', 'pondModal', 'rainModal', 'walletModal', 'bookModal', 'mapModal', 'linksModal', 'linkFormModal', 'musicModal', 'seasonModal', 'readingModal', 'templeModal', 'giftModal', 'talkModal', 'worryModal'];
   const ZONE_OF_MODAL = { guideModal: 'plaza', breathModal: 'tree', beadsModal: 'spring', boardModal: 'lantern', starsModal: 'hill', shopModal: 'shop', gardenModal: 'garden', pondModal: 'pond', rainModal: 'rain', linksModal: 'links', readingModal: 'reading', templeModal: 'temple' };
-  const modalOpen = () => MODALS.some((id) => !$(id).hidden) || !$('ritual').hidden || !$('loading').hidden || !$('stairGame').hidden;
+  const modalOpen = () => MODALS.some((id) => !$(id).hidden) || !$('aweOverlay').hidden || !$('ritual').hidden || !$('loading').hidden || !$('stairGame').hidden;
   const isTyping = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT'); };
   function openModal(id) { $(id).hidden = false; const pk = $('wishPeek'); if (pk) pk.hidden = true; }
   function closeModal(id) {
     if ($(id).hidden) return;
     if (id === 'introModal' && !profile) return;
     $(id).hidden = true;
-    if (id === 'breathModal') stopBreath();
+    if (id === 'breathModal') { stopBreath(); stopThink(); }
     if (id === 'mapModal') stopMapLive();
     if (id === 'rainModal') stopRain(false);
     if (id === 'templeModal') stopTemple();
@@ -1459,7 +1493,7 @@
       const p = validProfile({ a: u.a | 0, b: u.b | 0, s: u.s | 0, h: u.h | 0, hs: u.hs | 0, o: u.o | 0, ot: u.ot | 0 });
       if (!p) return;
       // 직접 지은 별명(서버에서 이미 걸러 옴) — 이름표에 그대로 보여요
-      if (typeof u.nm === 'string' && u.nm.trim()) p.nm = u.nm.trim().slice(0, 12);
+      if (typeof u.nm === 'string' && u.nm.trim()) p.nm = u.nm.trim().slice(0, 20);
       p.worn = (Array.isArray(u.w) ? u.w : (u.c ? [u.c] : [])).map((x) => clamp(x | 0, 0, A.ACC.length - 1)).filter((x) => x >= 1);
       const pet = clamp(u.p | 0, 0, A.PET.length - 1);
       keep.add(u.k);
@@ -1634,14 +1668,257 @@
   }));
   $('breathAgain').addEventListener('click', startBreath);
 
+
+  /* ===================== v23 · 마음 쉼 도구 (심리학 연구 바탕) ===================== */
+  const HEAVY_RE = /죽|자살|사라지고\s*싶|없어지고\s*싶|\bdie\b|\bkill\b|disappear/i;
+  const ADULT_MSG = L('많이 힘든 마음이 느껴져요. 혼자 견디지 말고, 믿을 수 있는 어른이나 선생님께 꼭 이야기해요.',
+    'It sounds really hard. Please don’t carry it alone — talk to a trusted adult or teacher.');
+
+  /* ----- ☁️ 생각 구름 (ACT 인지적 탈융합: 생각에 이름표 붙이기) ----- */
+  const TK_EX = L(['나는 못해', '다들 나를 싫어해', '망하면 어떡하지', '나는 늘 실수해', '나만 뒤처졌어'],
+    ["I can't do it", 'Everyone hates me', 'What if I mess up', 'I always make mistakes', "I'm behind everyone"]);
+  let tkTimers = [];
+  function stopThink() { tkTimers.forEach(clearTimeout); tkTimers = []; }
+  function startThink() {
+    stopThink();
+    $('tkStage').hidden = true; $('tkDone').hidden = true; $('tkMsg').textContent = '';
+    $('tkInput').parentNode.hidden = false; $('tkInput').value = '';
+    const ex = $('tkEx'); ex.textContent = '';
+    TK_EX.forEach((t) => { const b = el('button', 'mf-chip', ''); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => { $('tkInput').value = t; $('tkInput').focus(); }); ex.appendChild(b); });
+  }
+  function runThink() {
+    const text = $('tkInput').value.trim().slice(0, 40);
+    if (!text) { $('tkMsg').textContent = L('떠오르는 생각을 한 줄 적어 주세요.', 'Write down a thought that keeps coming back.'); $('tkMsg').className = 'modal-msg err'; return; }
+    stopThink();
+    $('tkInput').parentNode.hidden = true; $('tkStage').hidden = false; $('tkDone').hidden = true;
+    const cloud = $('tkCloud'); cloud.className = 'tk-cloud';
+    $('tkCloudText').textContent = '“' + text + '”';
+    $('tkSay').textContent = HEAVY_RE.test(text) ? ADULT_MSG : L('이런 생각이 떠올랐군요.', 'So this thought came up.');
+    const at = (ms, fn) => tkTimers.push(setTimeout(fn, ms));
+    at(2600, () => {
+      cloud.classList.add('named');
+      $('tkCloudText').textContent = L('나는 ‘' + text + '’라는 생각을 하고 있어요', 'I’m having the thought “' + text + '”');
+      $('tkSay').textContent = L('생각 앞에 ‘나는 ~라는 생각을 하고 있어’를 붙이면, 생각과 나 사이에 작은 틈이 생겨요.',
+        'Adding “I’m having the thought…” makes a little space between you and the thought.');
+    });
+    at(7600, () => { cloud.classList.add('drift'); $('tkSay').textContent = L('숨을 길게 내쉬며, 구름이 흘러가는 걸 지켜봐요…', 'Breathe out slowly and watch the cloud drift away…'); });
+    at(16800, () => {
+      $('tkSay').textContent = ''; $('tkDone').hidden = false;
+      const add = earn('defuse'); if (add) toast('☁️ ' + L('생각 구름을 흘려보냈어요', 'You let the thought cloud go') + ' · 🪙' + add);
+    });
+  }
+  $('tkGo').addEventListener('click', runThink);
+  $('tkInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); runThink(); } });
+  $('tkAgain').addEventListener('click', startThink);
+
+  /* ----- 🌌 하늘 올려다보기 (Keltner 경외감 연구) ----- */
+  const AWE_LINES = L([
+    '고개를 들어, 넓은 하늘을 바라봐요.',
+    '저 별빛은 아주 먼 곳에서, 오랫동안 여행해 온 빛이에요.',
+    '하늘은 끝없이 넓고, 나는 그 안에 함께 있어요.',
+    '이 넓은 하늘 아래에서, 내 걱정도 조금 작아져요.',
+    '천천히 숨을 쉬며, 가장 반짝이는 별 하나를 찾아봐요.',
+    '오늘 ‘우와!’ 했던 것을 하나 떠올려 봐요.',
+  ], [
+    'Lift your head and look at the wide sky.',
+    'That starlight has traveled a very long way to reach you.',
+    'The sky goes on and on, and you are part of it.',
+    'Under this big sky, your worries feel a little smaller.',
+    'Breathe slowly and find the brightest star.',
+    'Think of one thing today that made you say “wow!”',
+  ]);
+  const AWE_STEP = 9000;
+  let aweTimers = [];
+  function closeAwe() { aweTimers.forEach((t) => { clearTimeout(t); clearInterval(t); }); aweTimers = []; $('aweOverlay').hidden = true; }
+  function openAwe() {
+    closeAwe();
+    const sky = $('aweSky'); sky.textContent = '';
+    const n = compactUI() ? 70 : 120;
+    for (let i = 0; i < n; i++) {
+      const st = el('i', 'awe-star');
+      st.style.left = rand(0, 100).toFixed(1) + '%'; st.style.top = rand(0, 92).toFixed(1) + '%';
+      const sz = Math.random() < 0.08 ? rand(3, 4.5) : rand(1, 2.4);
+      st.style.width = st.style.height = sz.toFixed(1) + 'px';
+      st.style.animationDuration = rand(2.5, 6).toFixed(1) + 's'; st.style.animationDelay = (-rand(0, 6)).toFixed(1) + 's';
+      sky.appendChild(st);
+    }
+    $('aweEnd').hidden = true; $('aweText').hidden = false;
+    $('aweOverlay').hidden = false;
+    const prog = $('aweProg'); prog.style.transition = 'none'; prog.style.width = '0%'; void prog.offsetWidth;
+    prog.style.transition = 'width ' + (AWE_LINES.length * AWE_STEP / 1000) + 's linear'; prog.style.width = '100%';
+    Sound.chime(true, true);
+    AWE_LINES.forEach((line, i) => aweTimers.push(setTimeout(() => {
+      const t = $('aweText'); t.classList.remove('show'); void t.offsetWidth; t.textContent = line; t.classList.add('show');
+    }, i * AWE_STEP + 300)));
+    aweTimers.push(setInterval(() => {
+      const sh = el('i', 'awe-shoot'); sh.style.left = rand(20, 80) + '%'; sh.style.top = rand(5, 35) + '%';
+      sky.appendChild(sh); setTimeout(() => sh.remove(), 1600);
+    }, 11000));
+    aweTimers.push(setTimeout(() => {
+      $('aweText').hidden = true; $('aweEnd').hidden = false; Sound.chime(true, true);
+      const add = earn('awe'); if (add) toast('🌌 ' + L('마음이 조금 넓어졌어요', 'Your heart feels a little wider') + ' · 🪙' + add);
+    }, AWE_LINES.length * AWE_STEP + 400));
+  }
+  $('aweBtn').addEventListener('click', () => { closeModal('starsModal'); openAwe(); });
+  $('aweClose').addEventListener('click', closeAwe);
+  $('aweX').addEventListener('click', closeAwe);
+  document.addEventListener('keydown', (e) => {
+    if ($('aweOverlay').hidden) return;
+    if (e.key === 'Escape') closeAwe();
+    e.stopImmediatePropagation();
+  }, true);
+
+  /* ----- 🗃️ 걱정 상자 (걱정 시간 미루기 · 걱정 결과 확인) ----- */
+  let worryWhen = 'eve';
+  const worries = () => { const w = store.get('ms_worry', []); return Array.isArray(w) ? w : []; };
+  const saveWorries = (w) => store.set('ms_worry', w.slice(-40));
+  function worryOpenAt(kind) {
+    const d = new Date();
+    if (kind === 'day') return d.getTime() + 864e5;
+    if (kind === '3d') return d.getTime() + 3 * 864e5;
+    const eve = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 19, 0, 0).getTime();
+    return d.getHours() < 18 ? eve : d.getTime() + 3 * 36e5;
+  }
+  function untilText(ms) {
+    const m = Math.max(1, Math.round(ms / 6e4));
+    if (m < 60) return L(m + '분 뒤에 열려요', 'Opens in ' + m + ' min');
+    const h = Math.round(m / 60);
+    if (h < 24) return L(h + '시간 뒤에 열려요', 'Opens in ' + h + 'h');
+    return L(Math.round(h / 24) + '일 뒤에 열려요', 'Opens in ' + Math.round(h / 24) + ' days');
+  }
+  const worryReady = () => worries().filter((w) => !w.st && w.open <= Date.now());
+  function renderWorry() {
+    const list = $('worryList'); list.textContent = '';
+    const all = worries(), now = Date.now();
+    const done = all.filter((w) => w.st), ok = done.filter((w) => w.st === 1).length;
+    $('worryStat').textContent = done.length
+      ? L('다시 열어 본 걱정 ' + done.length + '개 중 ' + ok + '개가 괜찮아졌어요.', ok + ' of ' + done.length + ' worries you reopened turned out okay.') + (ok * 2 >= done.length ? ' ' + L('걱정한 일의 많은 부분은 생각보다 괜찮게 지나가요 🌿', 'Many worries pass more gently than we expect 🌿') : '')
+      : '';
+    const ready = all.filter((w) => !w.st && w.open <= now), closed = all.filter((w) => !w.st && w.open > now);
+    ready.forEach((w) => {
+      const c = el('div', 'worry-item ready');
+      const p = el('p', 'wi-text'); p.textContent = w.t; c.appendChild(p);
+      c.appendChild(el('p', 'wi-q', L('🗝️ 열어 볼 시간이에요. 지금은 어때요?', '🗝️ Time to open it. How is it now?')));
+      const row = el('div', 'wi-row');
+      const okB = el('button', 'btn-primary', L('😌 괜찮아졌어요', '😌 It turned out okay')); okB.type = 'button';
+      const stB = el('button', 'btn-ghost', L('😟 아직 걱정돼요', '😟 Still worried')); stB.type = 'button';
+      okB.addEventListener('click', () => resolveWorry(w.id, 1));
+      stB.addEventListener('click', () => resolveWorry(w.id, 2));
+      row.append(okB, stB); c.appendChild(row); list.appendChild(c);
+    });
+    closed.sort((a, b) => a.open - b.open).forEach((w) => {
+      const c = el('div', 'worry-item closed');
+      c.appendChild(el('span', 'wi-lock', '🔒'));
+      const tx = el('span', 'wi-when'); tx.textContent = untilText(w.open - now); c.appendChild(tx);
+      const del = el('button', 'wi-del', '✕'); del.type = 'button'; del.title = L('꺼내서 지우기', 'Take out and delete');
+      del.addEventListener('click', () => { saveWorries(worries().filter((x) => x.id !== w.id)); renderWorry(); });
+      c.appendChild(del); list.appendChild(c);
+    });
+    done.slice(-6).reverse().forEach((w) => {
+      const c = el('div', 'worry-item done');
+      c.appendChild(el('span', 'wi-lock', w.st === 1 ? '😌' : '🤍'));
+      const p = el('span', 'wi-text sm'); p.textContent = w.t; c.appendChild(p); list.appendChild(c);
+    });
+    if (!all.length) list.appendChild(el('p', 'read-empty', L('아직 넣어 둔 걱정이 없어요.', 'No worries in the box yet.')));
+  }
+  function resolveWorry(id, st) {
+    const all = worries(), w = all.find((x) => x.id === id); if (!w) return;
+    w.st = st; saveWorries(all);
+    const add = earn('worry');
+    if (st === 1) toast('🌿 ' + L('걱정했던 일이 생각보다 괜찮게 지나갔네요', 'That worry passed more gently than expected') + (add ? ' · 🪙' + add : ''), 3200);
+    renderWorry();
+    if (st === 2) {
+      const c = el('div', 'worry-item help');
+      c.appendChild(el('p', 'wi-q', L('그럴 수 있어요. 지금 할 수 있는 아주 작은 일 하나를 떠올려 봐요. 혼자 감당하기 어렵다면 믿을 수 있는 어른이나 선생님께 꼭 이야기해요.',
+        'That’s okay. Think of one tiny thing you can do now. If it feels too big to handle alone, please talk to a trusted adult or teacher.')));
+      const row = el('div', 'wi-row');
+      const lg = el('button', 'btn-ghost', L('🍂 등불터에 내려놓기', '🍂 Let it go at Wish Lanterns')); lg.type = 'button';
+      lg.addEventListener('click', () => { closeModal('worryModal'); renderBoard(); openModal('boardModal'); openWrite(KIND_LETGO); });
+      const again = el('button', 'btn-ghost', L('🗃️ 하루 더 맡기기', '🗃️ Keep it one more day')); again.type = 'button';
+      again.addEventListener('click', () => {
+        const a = worries(); a.push({ id: 'w' + Date.now(), t: w.t, at: Date.now(), open: Date.now() + 864e5, st: 0 });
+        saveWorries(a); renderWorry();
+      });
+      row.append(lg, again); c.appendChild(row);
+      $('worryList').prepend(c);
+    }
+  }
+  function openWorry() { $('worryMsg').textContent = ''; renderWorry(); openModal('worryModal'); }
+  document.querySelectorAll('#worryWhen button').forEach((b) => b.addEventListener('click', () => {
+    worryWhen = b.dataset.w; document.querySelectorAll('#worryWhen button').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+  $('worryPut').addEventListener('click', () => {
+    const t = $('worryInput').value.trim().slice(0, 80), msg = $('worryMsg');
+    if (!t) { msg.textContent = L('걱정을 한 줄 적어 주세요.', 'Write your worry in one line.'); msg.className = 'modal-msg err'; return; }
+    const a = worries(); a.push({ id: 'w' + Date.now(), t, at: Date.now(), open: worryOpenAt(worryWhen), st: 0 });
+    saveWorries(a); $('worryInput').value = '';
+    msg.textContent = HEAVY_RE.test(t) ? ADULT_MSG : L('🗃️ 상자가 맡아 둘게요. 그때까지 걱정은 잠시 내려놓아요.', '🗃️ The box will keep it. Set the worry down until then.');
+    msg.className = 'modal-msg ' + (HEAVY_RE.test(t) ? 'err' : 'ok');
+    renderWorry();
+  });
+  $('worryOpen').addEventListener('click', () => { closeModal('pondModal'); openWorry(); });
+  setTimeout(() => { if (profile && worryReady().length) toast('🗃️ ' + L('걱정 상자를 열어 볼 시간이에요 · 마음 날씨 연못', 'Time to open your worry box · Mood Pond'), 4200); }, 7000);
+
+  /* ----- 💛 오늘의 친절 미션 (Lyubomirsky 친절 실천 연구) ----- */
+  const KIND_MISSIONS = L([
+    '친구에게 먼저 “안녕!” 인사하기', '가족에게 “고마워요” 말하기', '혼자 있는 친구에게 말 걸어 보기', '친구의 좋은 점 하나 칭찬하기',
+    '누군가 떨어뜨린 물건 주워 주기', '선생님께 웃으며 인사하기', '교실이나 집 한 곳 깨끗이 정리하기', '친구 이야기를 끝까지 들어 주기',
+    '“괜찮아?” 하고 먼저 물어보기', '문을 잡아 주거나 순서 양보하기', '급식실이나 청소해 주시는 분께 감사 인사하기', '동생이나 친구 일 하나 도와주기',
+    '오늘 만난 사람 세 명에게 웃어 주기', '고마운 사람에게 쪽지 한 장 쓰기', '친구가 실수했을 때 “괜찮아” 말해 주기', '함께 쓰는 물건 제자리에 두기',
+    '말하기 전에 집안일 하나 먼저 돕기', '새 친구 이름 기억해서 불러 주기', '모둠 친구에게 “좋은 생각이야!” 말하기', '나에게도 “오늘 수고했어” 말해 주기',
+    '길에서 쓰레기 하나 줍기',
+  ], [
+    'Say “hi!” to a friend first', 'Say “thank you” to someone in your family', 'Talk to a friend who is alone', 'Praise one good thing about a friend',
+    'Pick up something someone dropped', 'Greet your teacher with a smile', 'Tidy up one spot at school or home', 'Listen to a friend all the way to the end',
+    'Be the first to ask “Are you okay?”', 'Hold the door or let someone go first', 'Thank the lunch or cleaning staff', 'Help a sibling or friend with one thing',
+    'Smile at three people you meet today', 'Write a short note to someone you’re thankful for', 'Say “It’s okay” when a friend makes a mistake', 'Put shared things back where they belong',
+    'Help with one chore before being asked', 'Remember and use a new friend’s name', 'Tell a groupmate “Good idea!”', 'Tell yourself “You did well today”',
+    'Pick up one piece of litter',
+  ]);
+  const kindState = () => { const k = store.get('ms_kind', {}) || {}; return { day: k.day || '', done: !!k.done && k.day === today(), total: k.total | 0 }; };
+  function todayMission() { const d = new Date(), start = new Date(d.getFullYear(), 0, 0); return KIND_MISSIONS[Math.floor((d - start) / 864e5) % KIND_MISSIONS.length]; }
+  function renderKindCards() {
+    const k = kindState();
+    document.querySelectorAll('[data-kind-card]').forEach((card) => {
+      const inGarden = !!card.closest('#gpShared');
+      card.textContent = '';
+      card.classList.toggle('done', k.done);
+      card.appendChild(el('p', 'kc-title', L('💛 오늘의 친절 미션', '💛 Today’s kindness mission')));
+      const m = el('p', 'kc-text'); m.textContent = todayMission(); card.appendChild(m);
+      if (!k.done) {
+        const b = el('button', 'btn-primary kc-btn', L('✅ 해냈어요', '✅ I did it')); b.type = 'button';
+        b.addEventListener('click', doKind); card.appendChild(b);
+        card.appendChild(el('p', 'kc-sub', L('작은 친절은 받는 사람과 하는 사람 모두를 행복하게 해요.', 'Small kindnesses make both people happier.')));
+      } else {
+        card.appendChild(el('p', 'kc-sub', L('🌷 친절이 꽃이 되었어요. 함께 꽃밭에 한 송이 심어 봐요.', '🌷 Your kindness became a flower. Plant one in the shared flowerbed.') + (k.total > 1 ? ' · ' + L('지금까지 ' + k.total + '번', k.total + ' times so far') : '')));
+        if (!inGarden) {
+          const g = el('button', 'btn-ghost kc-btn', L('🌷 꽃 심으러 가기', '🌷 Go plant a flower')); g.type = 'button';
+          g.addEventListener('click', () => { closeModal('guideModal'); openGarden('shared'); });
+          card.appendChild(g);
+        }
+      }
+    });
+  }
+  function doKind() {
+    const k = kindState(); if (k.done) return;
+    store.set('ms_kind', { day: today(), done: true, total: k.total + 1 });
+    const add = earn('kind');
+    toast('💛 ' + L('멋져요! 친절이 꽃이 되었어요', 'Wonderful! Your kindness became a flower') + (add ? ' · 🪙' + add : ''), 3200);
+    Sound.chime(false, true);
+    renderKindCards();
+  }
+  renderKindCards();
+  new MutationObserver(() => { if (!$('guideModal').hidden || !$('gardenModal').hidden) renderKindCards(); })
+    .observe($('guideModal'), { attributes: true, attributeFilter: ['hidden'] });
+
   /* ----- 지금 여기: 5·4·3·2·1 감각 그라운딩 ----- */
   // 감각에 하나씩 주의를 옮기면 불안·긴장이 가라앉아요(그라운딩).
   const GROUND = [
-    { ico: '👀', n: 5, p: '지금 <b>보이는 것 5가지</b>를 천천히 둘러보며 찾아봐요.' },
-    { ico: '✋', n: 4, p: '몸에 <b>닿는 느낌 4가지</b>를 느껴봐요. (의자, 바닥, 옷, 바람…)' },
-    { ico: '👂', n: 3, p: '들리는 <b>소리 3가지</b>에 가만히 귀 기울여요.' },
-    { ico: '👃', n: 2, p: '맡을 수 있는 <b>냄새 2가지</b>를 떠올려 봐요.' },
-    { ico: '👅', n: 1, p: '입안의 맛, 또는 좋아하는 <b>맛 1가지</b>를 떠올려요.' },
+    { ico: '👀', n: 5, p: L('지금 <b>보이는 것 5가지</b>를 천천히 둘러보며 찾아봐요.', 'Slowly look around and find <b>5 things you can see</b>.') },
+    { ico: '✋', n: 4, p: L('몸에 <b>닿는 느낌 4가지</b>를 느껴봐요. (의자, 바닥, 옷, 바람…)', 'Notice <b>4 things you can feel</b> on your body. (chair, floor, clothes, air…)') },
+    { ico: '👂', n: 3, p: L('들리는 <b>소리 3가지</b>에 가만히 귀 기울여요.', 'Quietly listen for <b>3 sounds</b>.') },
+    { ico: '👃', n: 2, p: L('맡을 수 있는 <b>냄새 2가지</b>를 떠올려 봐요.', 'Think of <b>2 things you can smell</b>.') },
+    { ico: '👅', n: 1, p: L('입안의 맛, 또는 좋아하는 <b>맛 1가지</b>를 떠올려요.', 'Notice the taste in your mouth, or think of <b>1 taste</b> you love.') },
   ];
   let grStep = 0, grLeft = 0;
   function renderGroundSteps() {
@@ -1691,7 +1968,10 @@
     document.querySelectorAll('#breathMode button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
     $('breathMain').hidden = m !== 'breath';
     $('groundMain').hidden = m !== 'ground';
-    if (m === 'breath') startBreath(); else { stopBreath(); startGround(); }
+    $('thinkMain').hidden = m !== 'think';
+    if (m === 'breath') { stopThink(); startBreath(); }
+    else if (m === 'ground') { stopBreath(); stopThink(); startGround(); }
+    else { stopBreath(); startThink(); }
   }
   document.querySelectorAll('#breathMode button').forEach((b) => b.addEventListener('click', () => setBreathMode(b.dataset.m)));
 
@@ -1978,8 +2258,9 @@
     let score = 2, msg = '고운 말로 마음을 담아 봐요', cls = '';
     if (text) {
       const chk = window.Filter ? window.Filter.check(text) : { ok: true };
-      const hits = warm.filter((w) => text.indexOf(w) >= 0).length;
-      const hh = harsh.find((h) => text.indexOf(h[0]) >= 0);
+      const low = text.toLowerCase();
+      const hits = warm.filter((w) => low.indexOf(w) >= 0).length;
+      const hh = harsh.find((h) => low.indexOf(h[0]) >= 0);
       if (!chk.ok) { score = 0; msg = '그 말은 띄울 수 없어요. 고운 말로 바꿔 볼까요?'; cls = 'bad'; }
       else if (hh) { score = Math.max(1, 1 + Math.min(hits, 1)); msg = '🌱 ' + hh[1]; cls = 'soft'; }
       else if (hits) { score = Math.min(5, 3 + hits); msg = '✨ 따뜻한 말이 담겼어요'; cls = 'warm'; }
@@ -2246,7 +2527,7 @@
   function mgBloomed() { return mg.plants.filter((p) => p.g >= 3).length; }
   function mgStreak() { return mg.lastWater === today() || mg.lastWater === mgYesterday() ? mg.streak | 0 : 0; }
   function mgPages() { return Math.max(1, Math.ceil((mg.plants.length + 1) / MG_PAGE)); }
-  function fmtDay(d) { const [, m, dd] = String(d).split('-'); const t = new Date(+String(d).split('-')[0], m - 1, +dd); return m + '월 ' + dd + '일 (' + DAY_NAMES[t.getDay()] + ')'; }
+  function fmtDay(d) { const [, m, dd] = String(d).split('-'); const t = new Date(+String(d).split('-')[0], m - 1, +dd); return I18.en ? t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }) : m + '월 ' + dd + '일 (' + DAY_NAMES[t.getDay()] + ')'; }
   function stageLine(p) {
     if (p.g >= 3) return STAGE_NAME[3] + ' — 좋은 기억이 꽃이 되었어요.';
     return STAGE_NAME[p.g] + ' — ' + (mg.lastWater === today() ? '내일' : '오늘') + ' 물을 주면 ' + STAGE_NEXT[p.g] + '.';
@@ -2269,7 +2550,7 @@
       } else if (isLast) {
         const left = MG_DAILY - mgTodayCount(), k = i - page.length; // k: 빈 칸 순서
         let b;
-        if (left <= 0 && k === 0) b = el('button', 'gpatch empty rest', '<span class="gp-lbl">내일<br>또 심어요</span>');
+        if (left <= 0 && k === 0) b = el('button', 'gpatch empty rest', L('<span class="gp-lbl">내일<br>또 심어요</span>', '<span class="gp-lbl">More<br>tomorrow</span>'));
         else if (k < left) { b = el('button', 'gpatch empty', '<span class="gp-plus">＋</span><span class="gp-lbl">심기</span>'); b.addEventListener('click', () => openForm()); }
         else { b = el('div', 'gpatch blank'); b.setAttribute('aria-hidden', 'true'); }
         if (b.tagName === 'BUTTON') b.type = 'button';
@@ -2592,6 +2873,7 @@
     $('mgForm').hidden = true; $('mgView').hidden = true;
     mgPage = mgPages() - 1;
     openModal('gardenModal');
+    renderKindCards();
     setGardenTab(tab || gardenTab || 'mine');
     if (opts && opts.plant) openForm(opts.kind);
   }
@@ -2782,7 +3064,7 @@
     if (topic.length > 40) return setMsg('주제는 40자 이내로 적어 주세요.', 'err');
     const chk = window.Filter ? window.Filter.check(topic) : { ok: true };
     if (!chk.ok) return setMsg(/따뜻한/.test(chk.reason) ? '주제에 쓸 수 없는 말이 있어요.' : chk.reason, 'err');
-    if (nick.length > 12) return setMsg('이름은 12자 이내로 적어 주세요.', 'err');
+    if (nick.length > 20) return setMsg('이름은 20자 이내로 적어 주세요.', 'err');
     if (nick) { const nc = window.Filter ? window.Filter.check(nick) : { ok: true }; if (!nc.ok) return setMsg('이름에 쓸 수 없는 말이 있어요.', 'err'); }
     $('linkSubmit').disabled = true;
     const pf = profile || { a: 0, b: 0 };
@@ -2880,7 +3162,7 @@
     const chk = window.Filter ? window.Filter.check(text.slice(0, 100)) : { ok: true };
     if (!chk.ok && /따뜻한/.test(chk.reason)) return setMsg('고운 말로 다시 적어 주세요. 내 말은 나에게 돌아와요.', 'err');
     if (url && !/^https?:\/\/[^\s]+\.[^\s]+$/i.test(url)) return setMsg('링크는 http로 시작하는 올바른 주소만 넣어 주세요.', 'err');
-    if (nick.length > 12) return setMsg('이름은 12자 이내로 적어 주세요.', 'err');
+    if (nick.length > 20) return setMsg('이름은 20자 이내로 적어 주세요.', 'err');
     if (nick) { const nc = window.Filter ? window.Filter.check(nick) : { ok: true }; if (!nc.ok) return setMsg('이름에 쓸 수 없는 말이 있어요.', 'err'); }
     const pf = profile || { a: 0, b: 0 };
     const editing = thoughtEditId;
@@ -3070,7 +3352,7 @@
     '힘든 시간을 잘 지나왔네요. 그 마음을 스스로에게 칭찬해 줘요.',
     '마음이 잘 안 보이는 날도 있어요. 이름을 붙이려고 한 것만으로도 잘했어요.',
   ];
-  const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+  const DAY_NAMES = L(['일', '월', '화', '수', '목', '금', '토'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
   function moodLog() { const l = store.get('ms_moodlog', {}); return l && typeof l === 'object' ? l : {}; }
   function saveMoodLog(patch) {
     const l = moodLog(), d = today();
@@ -3086,7 +3368,7 @@
       const { key, dow } = dayKey(i), e = l[key];
       const cell = el('div', 'mw-day' + (i === 0 ? ' today' : ''));
       const m = e && Number.isInteger(e.m) ? MOODS[clamp(e.m, 0, MOODS.length - 1)] : null;
-      cell.innerHTML = `<span class="mw-ico">${m ? m.ico : '·'}</span><span class="mw-dow">${i === 0 ? '오늘' : DAY_NAMES[dow]}</span>`;
+      cell.innerHTML = `<span class="mw-ico">${m ? m.ico : '·'}</span><span class="mw-dow">${i === 0 ? L('오늘', 'Today') : DAY_NAMES[dow]}</span>`;
       if (m) cell.title = m.name + (e.f && e.f.length ? ' — ' + e.f.join(', ') : '');
       box.appendChild(cell);
     }
@@ -3267,7 +3549,7 @@
     $('tcName').textContent = t.name; $('tcRegion').textContent = t.region;
     const tag = $('tcTag'); tag.textContent = t.tag; tag.hidden = !t.tag;
     $('tcText').textContent = t.text; $('tcBreath').textContent = '🍃 ' + t.breath;
-    $('tcMap').href = 'https://map.naver.com/p/search/' + encodeURIComponent(t.region.split(' ')[0] + ' ' + t.name);
+    $('tcMap').href = t.map || ('https://map.naver.com/p/search/' + encodeURIComponent(t.region.split(' ')[0] + ' ' + t.name));
     $('tcCount').textContent = ((tp.idx % list.length + list.length) % list.length + 1) + ' / ' + list.length + ' · 날마다 다른 산사가 찾아와요';
   }
   $('tcPrev').addEventListener('click', () => { tp.idx--; renderTempleCard(); Sound.tok(); });
@@ -3304,7 +3586,7 @@
     rainKind = b.dataset.s;
     document.querySelectorAll('#rainSound button').forEach((x) => x.classList.toggle('on', x === b));
     $('rainWindow').className = 'rain-window ' + (rainKind === 'rain' ? '' : rainKind);
-    if (rainTimer) Sound.ambient(rainKind);
+    if (rainTimer) { Sound.ambient(rainKind); $('rainPrompt').textContent = rainPrompts()[rainPi % RAIN_PROMPTS.length]; }
   }));
   document.querySelectorAll('#rainLen button').forEach((b) => b.addEventListener('click', () => {
     if (rainTimer) return;
@@ -3314,6 +3596,10 @@
   }));
   const fmt = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
   const RAIN_PROMPTS = ['빗소리에 가만히 귀 기울여요', '들숨 … 날숨 … 천천히', '어깨에 힘을 스르르 풀어요', '지금 이 소리에만 머물러 봐요', '떠오르는 생각은 구름처럼 흘려보내요', '창에 맺힌 물방울을 바라봐요'];
+  // 고른 소리에 맞춰 첫 말과 끝 말을 바꿔요 (숲·파도는 '창밖 보기')
+  const RAIN_FIRST = { stream: '시냇물 소리에 가만히 귀 기울여요', fire: '모닥불 소리에 가만히 귀 기울여요', forest: '바람과 새소리에 가만히 귀 기울여요', waves: '파도가 밀려오고 물러가는 소리를 들어요' };
+  const RAIN_LAST = { stream: '흘러가는 물결을 바라봐요', fire: '따뜻한 불빛을 바라봐요', forest: '창밖 초록 나뭇잎이 흔들리는 걸 바라봐요', waves: '파도에 맞춰 들이쉬고, 내쉬어요' };
+  const rainPrompts = () => { const a = RAIN_PROMPTS.slice(); if (RAIN_FIRST[rainKind]) a[0] = RAIN_FIRST[rainKind]; if (RAIN_LAST[rainKind]) a[a.length - 1] = RAIN_LAST[rainKind]; return a; };
   let rainPromptTimer = null, rainPi = 0;
   function rainMinutes() { const m = store.get('ms_rainmin', null); return (m && m.day === today()) ? (m.n | 0) : 0; }
   function addRainMinutes(n) { store.set('ms_rainmin', { day: today(), n: rainMinutes() + n }); }
@@ -3335,12 +3621,12 @@
     $('rainTime').textContent = fmt(rainLeft);
     $('rainStart').textContent = '그만 쉬기';
     $('rainWindow').classList.add('resting');
-    rainPi = 0; $('rainPrompt').textContent = RAIN_PROMPTS[0]; $('rainPrompt').classList.add('show');
+    rainPi = 0; $('rainPrompt').textContent = rainPrompts()[0]; $('rainPrompt').classList.add('show');
     clearInterval(rainPromptTimer);
     rainPromptTimer = setInterval(() => {
       rainPi = (rainPi + 1) % RAIN_PROMPTS.length;
       const el2 = $('rainPrompt'); el2.classList.remove('show'); void el2.offsetWidth;
-      el2.textContent = RAIN_PROMPTS[rainPi]; el2.classList.add('show');
+      el2.textContent = rainPrompts()[rainPi]; el2.classList.add('show');
     }, 11000);
     Sound.ambient(rainKind);
     rainTimer = setInterval(() => {
@@ -3629,7 +3915,7 @@
     renderIntro();
     $('introEnter').textContent = profile ? '이대로 저장할게요' : '숲으로 들어가기';
     $('introModal').querySelector('.m-x').hidden = !profile;
-    $('nickHint').textContent = profile ? '이름을 지우고 새로 적거나 🎲로 바꿀 수 있어요 · 최대 12자' : '원하는 별명을 직접 지어도 돼요. 비우면 숲 별명이 붙어요 · 최대 12자';
+    $('nickHint').textContent = profile ? '이름을 지우고 새로 적거나 🎲로 바꿀 수 있어요 · 최대 20자' : '원하는 별명을 직접 지어도 돼요. 비우면 숲 별명이 붙어요 · 최대 20자';
     $('nickHint').classList.remove('err');
     openModal('introModal');
   }
@@ -3663,10 +3949,10 @@
     }
   }
   $('introNickInput').addEventListener('input', (e) => {
-    draft.nm = e.target.value.slice(0, 12);
+    draft.nm = e.target.value.slice(0, 20);
     const chk = draft.nm.trim() && window.Filter ? window.Filter.check(draft.nm.trim()) : { ok: true };
     $('nickHint').textContent = !chk.ok ? '그 별명은 쓸 수 없어요. 다른 별명으로 지어 보세요.'
-      : (draft.nm.trim() ? '‘' + draft.nm.trim() + '’(으)로 할게요 · 최대 12자' : '원하는 별명을 직접 지어도 돼요. 비우면 숲 별명이 붙어요 · 최대 12자');
+      : (draft.nm.trim() ? '‘' + draft.nm.trim() + '’(으)로 할게요 · 최대 20자' : '원하는 별명을 직접 지어도 돼요. 비우면 숲 별명이 붙어요 · 최대 20자');
     $('nickHint').classList.toggle('err', !chk.ok);
   });
   $('nickReroll').addEventListener('click', () => {
@@ -3751,7 +4037,7 @@
     setInterval(() => { if (!document.hidden) refreshState(false); }, 20000);
 
     // 시험용 창(개발자가 확인할 때만 사용)
-    window.__ms = { me, others, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
+    window.__ms = { openAwe, closeAwe, openWorry, renderWorry, resolveWorry, worries, doKind, renderKindCards, runThink, me, others, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
   }
   start();
 })();

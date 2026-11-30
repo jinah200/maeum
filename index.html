@@ -24,6 +24,8 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="마음쉼터 — 마음이 편안해지는 쉼터" />
   <meta property="og:locale" content="ko_KR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <link rel="alternate" hreflang="en" href="https://jinah200.github.io/maeum/en/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="마음쉼터 · 마음이 편안해지는 쉼터" />
   <meta name="twitter:description" content="잠시 들어와 숨 고르고, 따뜻한 염원을 띄워요." />
@@ -31,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=21" />
+  <link rel="stylesheet" href="css/style.css?v=23" />
   <style>[hidden]{display:none !important;}</style>
 </head>
 <body class="t-day">
@@ -86,6 +88,7 @@
       <button class="icon-btn" id="strollBtn" title="산책하기" aria-label="산책하기">🚶</button>
       <button class="icon-btn" id="wideBtn" title="넓게 보기" aria-label="넓게 보기">🔭</button>
       <button class="icon-btn" id="mapBtn" title="숲 지도" aria-label="숲 지도">🗺️</button>
+      <button class="lang-btn" id="langBtn" type="button" data-notr title="English" aria-label="English">EN</button>
     </div>
   </header>
 
@@ -151,11 +154,12 @@
     <div class="modal modal-intro" data-theme="leaf">
       <div class="m-head"><span class="m-ico">🌿</span><h2>숲에서 쓸 내 모습</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
       <p class="intro-slogan">🌿 마음쉼터 — 당신의 마음이 편안해지는 곳</p>
+      <button class="intro-lang" id="introLang" type="button" data-notr>🌐 English</button>
       <p class="modal-desc">별명과 모습을 정해요. 들어온 뒤에도 왼쪽 위 내 모습을 눌러 언제든 바꿀 수 있어요.</p>
       <div class="intro-stage"><div class="intro-preview" id="introPreview"></div></div>
       <label class="nick-label" for="introNickInput">✏️ 내 이름 <small>숲에서 모두에게 보여요</small></label>
-      <div class="nick-row"><input class="nick-input" id="introNickInput" maxlength="12" placeholder="별명 짓기" autocomplete="off" spellcheck="false" /><button class="chip-btn" id="nickReroll" type="button">🎲 랜덤</button></div>
-      <p class="nick-hint" id="nickHint">원하는 별명을 직접 지어도 돼요. 비우면 숲 별명이 붙어요 · 최대 12자</p>
+      <div class="nick-row"><input class="nick-input" id="introNickInput" maxlength="20" placeholder="별명 짓기" autocomplete="off" spellcheck="false" /><button class="chip-btn" id="nickReroll" type="button">🎲 랜덤</button></div>
+      <p class="nick-hint" id="nickHint">원하는 별명을 직접 지어도 돼요. 비우면 숲 별명이 붙어요 · 최대 20자</p>
       <div class="look-tabs" id="lookTabs">
         <button class="lt on" data-k="s">피부</button><button class="lt" data-k="hs">머리 모양</button><button class="lt" data-k="h">머리 색</button><button class="lt" data-k="ot">옷 모양</button><button class="lt" data-k="o">옷 색</button>
       </div>
@@ -170,6 +174,7 @@
     <div class="modal" data-theme="sand">
       <div class="m-head"><span class="m-ico">🪧</span><h2>쉼터 광장</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
       <p class="modal-desc">마음쉼터에 온 걸 환영해요. 천천히 둘러보세요.</p>
+      <div class="kind-card" data-kind-card></div>
       <ul class="guide-list">
         <li><b>빠른 이동</b> 아래 메뉴나 🗺️ 지도에서 쉼터를 누르면 걷지 않고 바로 들어가요.</li>
         <li><b>걷기</b> 방향키(W·A·S·D)를 누르거나 가고 싶은 곳을 눌러 천천히 걸어도 좋아요.</li>
@@ -179,6 +184,7 @@
         <li><b>마음 동전</b> 염원·공감·숨 고르기·계단 오르기로 모아서 가게와 꽃밭에서 써요.</li>
         <li><b>별이 되는 길</b> 공감 5개, '가벼워졌어요', 또는 7일이 지나면 염원은 별이 돼요.</li>
         <li><b>마을 친구들</b> 광장과 쉼터 곳곳에 사는 친구들에게 다가가면 마음을 이야기하고 상담할 수 있어요.</li>
+        <li><b>마음 쉼 도구</b> 별빛 언덕 🌌 하늘 올려다보기 · 마음 날씨 연못 🗃️ 걱정 상자 · 숨 쉬는 나무 ☁️ 생각 구름 · 빗소리 정자 🌲 숲·🌊 파도 소리</li>
         <li><b>함께 지키기</b> 마음이 불편한 글은 🚩를 눌러 주세요. 세 명이 누르면 잠시 숨겨져요.</li>
       </ul>
       <p class="made-by">🌿 Made by. 똑지나쌤</p>
@@ -192,7 +198,26 @@
       <div class="read-tabs" id="breathMode">
         <button class="rtab on" data-m="breath" type="button">🍃 숨 고르기</button>
         <button class="rtab" data-m="ground" type="button">🖐️ 지금 여기</button>
+        <button class="rtab" data-m="think" type="button">☁️ 생각 구름</button>
       </div>
+      <section id="thinkMain" hidden>
+        <p class="modal-desc">마음을 괴롭히는 생각을 적어 봐요. 생각은 ‘사실’이 아니라, 잠시 지나가는 구름이에요.</p>
+        <div class="tk-input">
+          <input id="tkInput" class="form-input" type="text" maxlength="40" placeholder="예) 나는 못해" autocomplete="off" />
+          <div class="mf-chips tk-ex" id="tkEx"></div>
+          <button class="btn-primary wide" id="tkGo" type="button">☁️ 구름에 싣기</button>
+          <p class="modal-msg" id="tkMsg"></p>
+        </div>
+        <div class="tk-stage" id="tkStage" hidden>
+          <div class="tk-sky"><div class="tk-cloud" id="tkCloud"><span id="tkCloudText"></span></div></div>
+          <p class="tk-say" id="tkSay"></p>
+          <div class="tk-done" id="tkDone" hidden>
+            <p>🌿 생각은 왔다가 가요. 나는 넓은 하늘처럼 그대로예요.</p>
+            <button class="btn-ghost" id="tkAgain" type="button">또 해보기</button>
+          </div>
+        </div>
+        <p class="counter center">나만 볼 수 있어요 · 저장되지 않아요</p>
+      </section>
 
       <section id="groundMain" hidden>
         <p class="modal-desc">마음이 복잡하고 불안할 때, 지금 이 순간으로 돌아오는 연습이에요. 천천히 하나씩 찾아봐요.</p>
@@ -311,6 +336,7 @@
         <div class="way"><span>🌱</span><b>스스로</b><small>'가벼워졌어요'</small></div>
         <div class="way"><span>🕰️</span><b>시간</b><small>7일이 지나면</small></div>
       </div>
+      <button class="awe-btn" id="aweBtn" type="button">🌌 하늘 올려다보기 <small>1분</small></button>
       <div class="board-list" id="starsList"></div>
     </div>
   </div>
@@ -406,6 +432,7 @@
 
       <!-- 함께 꽃밭 -->
       <section class="g-panel" id="gpShared" hidden>
+        <div class="kind-card" data-kind-card></div>
         <p class="modal-desc">꽃을 고르고 꽃밭을 눌러 심어요. 한 송이에 🪙3. 모두가 함께 가꾸는 꽃밭이에요.</p>
         <div class="seed-row" id="seedRow"></div>
         <div class="garden-plot" id="gardenPlot" role="button" aria-label="꽃 심을 곳"></div>
@@ -442,6 +469,26 @@
         <div class="mw-row" id="moodWeek"></div>
       </div>
       <div class="mood-today" id="moodToday"></div>
+      <button class="worry-open" id="worryOpen" type="button">🗃️ 걱정 상자 <small>걱정을 맡겨 두고, 나중에 다시 열어 봐요</small></button>
+    </div>
+  </div>
+
+  <!-- ===== 걱정 상자 ===== -->
+  <div class="modal-backdrop" id="worryModal" hidden>
+    <div class="modal modal-board" data-theme="sky">
+      <div class="m-head"><span class="m-ico">🗃️</span><h2>걱정 상자</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
+      <p class="modal-desc">걱정을 상자에 넣고, 다시 열어 볼 때를 정해요. 그때까지는 상자가 걱정을 맡아 둘게요.</p>
+      <textarea id="worryInput" class="form-input" rows="2" maxlength="80" placeholder="예) 내일 발표를 망칠까 봐 걱정돼요"></textarea>
+      <div class="seg seg-sm" id="worryWhen">
+        <button class="on" data-w="eve" type="button">🌙 오늘 저녁</button>
+        <button data-w="day" type="button">☀️ 내일 이맘때</button>
+        <button data-w="3d" type="button">📅 3일 뒤</button>
+      </div>
+      <button class="btn-primary wide" id="worryPut" type="button">🗃️ 상자에 넣기</button>
+      <p class="modal-msg" id="worryMsg"></p>
+      <p class="worry-stat" id="worryStat"></p>
+      <div class="worry-list" id="worryList"></div>
+      <p class="counter center">🔒 나만 볼 수 있어요 · 이 기기에만 저장돼요</p>
     </div>
   </div>
 
@@ -507,7 +554,7 @@
       <div class="m-head"><span class="m-ico">☔</span><h2>빗소리 정자</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
       <p class="modal-desc">소리를 고르고 가만히 들어요. 창을 톡톡 두드려도 좋아요.</p>
       <div class="rain-window" id="rainWindow"><div class="rain-lines"></div><div class="rain-ripples" id="rainRipples"></div><div class="rain-anchor" id="rainAnchor"><span></span></div><div class="rain-prompt" id="rainPrompt"></div><div class="rain-time" id="rainTime">1:00</div></div>
-      <div class="seg" id="rainSound"><button class="on" data-s="rain">🌧️ 빗소리</button><button data-s="stream">🏞️ 시냇물</button><button data-s="fire">🔥 모닥불</button></div>
+      <div class="seg" id="rainSound"><button class="on" data-s="rain">🌧️ 빗소리</button><button data-s="stream">🏞️ 시냇물</button><button data-s="fire">🔥 모닥불</button><button data-s="forest">🌲 숲</button><button data-s="waves">🌊 파도</button></div>
       <div class="seg seg-sm" id="rainLen"><button class="on" data-m="1">1분</button><button data-m="3">3분</button><button data-m="5">5분</button><button data-m="10">🎯 10분</button></div>
       <button class="btn-primary wide" id="rainStart">쉬기 시작</button>
       <p class="counter center" id="rainRest">끝까지 쉬면 🪙2</p>
@@ -563,8 +610,8 @@
       <div class="kind-words">🌿 <b>고운 말, 바른 말</b>로 나눠요. 내가 한 말과 행동은 다시 나에게 돌아와요.</div>
       <div class="author-box">
         <label class="author-label" for="linkNick">✏️ 올리는 사람 이름</label>
-        <input id="linkNick" class="form-input author-input" type="text" maxlength="12" placeholder="예) 산뜻한 달빛" autocomplete="off" />
-        <p class="author-hint">링크와 함께 이 이름이 보여요. 원하는 이름으로 고쳐서 올려도 돼요 · 최대 12자</p>
+        <input id="linkNick" class="form-input author-input" type="text" maxlength="20" placeholder="예) 산뜻한 달빛" autocomplete="off" />
+        <p class="author-hint">링크와 함께 이 이름이 보여요. 원하는 이름으로 고쳐서 올려도 돼요 · 최대 20자</p>
       </div>
       <label class="form-label">주소 (http로 시작)</label>
       <input id="linkUrl" class="form-input" type="url" inputmode="url" placeholder="https://..." />
@@ -680,11 +727,26 @@
     <p>마음을 올리는 중…</p>
   </div>
 
-  <script src="js/config.js?v=21"></script>
-  <script src="js/badwords.js?v=21"></script>
-  <script src="js/art.js?v=21"></script>
-  <script src="js/quotes.js?v=21"></script>
-  <script src="js/calm.js?v=21"></script>
-  <script src="js/app.js?v=21"></script>
+  <!-- ===== 하늘 올려다보기 ===== -->
+  <div class="awe" id="aweOverlay" hidden>
+    <div class="awe-sky" id="aweSky"></div>
+    <div class="awe-cloud c1"></div><div class="awe-cloud c2"></div>
+    <p class="awe-text" id="aweText"></p>
+    <div class="awe-bar"><i id="aweProg"></i></div>
+    <div class="awe-end" id="aweEnd" hidden>
+      <p>어땠나요? 마음이 조금 넓어졌나요?</p>
+      <button class="btn-primary" id="aweClose" type="button">숲으로 돌아가기</button>
+    </div>
+    <button class="awe-x" id="aweX" type="button" aria-label="닫기">✕</button>
+  </div>
+
+  <script src="js/i18n.js?v=23"></script>
+  <script src="js/config.js?v=23"></script>
+  <script src="js/badwords.js?v=23"></script>
+  <script src="js/quotes.js?v=23"></script>
+  <script src="js/calm.js?v=23"></script>
+  <script src="js/i18n-en.js?v=23"></script>
+  <script src="js/art.js?v=23"></script>
+  <script src="js/app.js?v=23"></script>
 </body>
 </html>

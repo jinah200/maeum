@@ -1487,3 +1487,93 @@ body:not(.t-night) .sky-lan .sl-halo { opacity: .55; }
   /* 같은 자리에 서도 이름표가 겹치지 않게 */
   .person.near-me:not(.me) .p-label { bottom: 138px; }
 }
+
+/* ===== v22 — English / 한국어 ===== */
+.lang-btn { white-space: nowrap; height: 30px; min-width: 40px; padding: 0 10px; border: 1.5px solid rgba(255,255,255,.75); border-radius: 999px; background: rgba(255,255,255,.55); color: #3b4a3f; font-family: Jua, sans-serif; font-size: .82rem; letter-spacing: .02em; cursor: pointer; align-self: center; transition: transform .12s, background .2s; }
+.lang-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.85); }
+body.t-night .lang-btn { background: rgba(30,40,70,.55); color: #eef1fb; border-color: rgba(238,241,251,.45); }
+.intro-lang { display: block; margin: -4px auto 8px; padding: 5px 14px; border: 1.5px solid #cfe0c4; border-radius: 999px; background: #f6fbf1; color: #4d6b45; font-family: Jua, sans-serif; font-size: .85rem; cursor: pointer; }
+.intro-lang:hover { background: #eaf5df; }
+@media (max-width: 560px) {
+  .lang-btn { height: 28px; min-width: 34px; padding: 0 7px; font-size: .74rem; }
+}
+
+/* ===== v23 — 마음 쉼 도구 ===== */
+/* 빗소리 정자: 숲 · 파도 창밖 보기 */
+.rain-window.forest { background: linear-gradient(180deg, #cfe9c8 0%, #8fc58a 55%, #4f8f57 100%); }
+.rain-window.forest::before, .rain-window.forest::after { content: ''; position: absolute; bottom: -10px; width: 140px; height: 150px; border-radius: 50% 50% 8px 8px; background: radial-gradient(circle at 50% 35%, #3f7d4b 0 45%, transparent 46%), radial-gradient(circle at 30% 60%, #4b8d55 0 38%, transparent 39%), radial-gradient(circle at 72% 62%, #3a7446 0 36%, transparent 37%); transform-origin: 50% 100%; animation: treeSway 6s ease-in-out infinite; pointer-events: none; }
+.rain-window.forest::before { left: -20px; }
+.rain-window.forest::after { right: -24px; height: 170px; animation-delay: -2.5s; }
+.rain-window.forest .rain-lines { background: radial-gradient(ellipse 5px 3px, rgba(120, 180, 90, .9) 60%, transparent 62%) 0 0 / 46px 58px, radial-gradient(ellipse 4px 3px, rgba(200, 220, 120, .8) 60%, transparent 62%) 20px 25px / 60px 70px; animation: leafFall 9s linear infinite; opacity: .85; }
+.rain-window.waves { background: linear-gradient(180deg, #bfe3f2 0%, #8ccbe4 45%, #3f8fb8 46%, #2d6f9a 100%); }
+.rain-window.waves .rain-lines { background: repeating-linear-gradient(180deg, transparent 0 14px, rgba(255, 255, 255, .55) 14px 16px, transparent 16px 30px); top: 46%; animation: waveSwell 8.3s ease-in-out infinite; opacity: .7; }
+@keyframes treeSway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes leafFall { from { background-position: 0 -60px, 20px -45px; } to { background-position: 46px 200px, -40px 230px; } }
+@keyframes waveSwell { 0%, 100% { transform: translateY(14px) scaleY(.9); } 50% { transform: translateY(-6px) scaleY(1.08); } }
+
+/* 오늘의 친절 미션 */
+.kind-card { margin: 4px 0 12px; padding: 12px 14px; border-radius: 18px; background: linear-gradient(135deg, #fff6d9, #ffe9ef); border: 1.5px solid #f6dca8; }
+.kind-card.done { background: linear-gradient(135deg, #eaf7e4, #fdf3e2); border-color: #cfe6c2; }
+.kc-title { font-family: Jua, sans-serif; font-size: .9rem; color: #b07a2a; margin: 0 0 4px; }
+.kc-text { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 0 0 8px; line-height: 1.45; }
+.kc-sub { font-size: .8rem; color: var(--ink-soft); margin: 6px 0 0; line-height: 1.5; }
+.kc-btn { margin-top: 2px; padding: 8px 14px; }
+
+/* 별빛 언덕: 하늘 올려다보기 */
+.awe-btn { display: block; width: 100%; margin: 4px 0 12px; padding: 12px; border: none; border-radius: 16px; cursor: pointer; background: linear-gradient(135deg, #2b3a6e, #5b4a9a); color: #fff; font-family: Jua, sans-serif; font-size: 1rem; box-shadow: 0 6px 16px rgba(43, 58, 110, .35); }
+.awe-btn small { opacity: .75; font-family: inherit; margin-left: 4px; }
+.awe { position: fixed; inset: 0; z-index: 400; background: radial-gradient(ellipse at 50% 120%, #2c3f78 0%, #141a3c 55%, #070a1e 100%); display: grid; place-items: center; overflow: hidden; animation: aweIn 1.4s ease; }
+@keyframes aweIn { from { opacity: 0; } to { opacity: 1; } }
+.awe-sky { position: absolute; inset: 0; }
+.awe-star { position: absolute; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .8); animation: aweTwinkle 4s ease-in-out infinite; }
+@keyframes aweTwinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.awe-shoot { position: absolute; width: 120px; height: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, .9), transparent); transform: rotate(-20deg); animation: aweShoot 1.4s ease-out forwards; }
+@keyframes aweShoot { from { opacity: 1; transform: rotate(-20deg) translateX(0); } to { opacity: 0; transform: rotate(-20deg) translateX(-260px); } }
+.awe-cloud { position: absolute; width: 420px; height: 90px; border-radius: 50%; background: radial-gradient(ellipse, rgba(170, 180, 230, .16), transparent 70%); animation: aweDrift 60s linear infinite; }
+.awe-cloud.c1 { top: 22%; left: -30%; }
+.awe-cloud.c2 { top: 62%; left: -50%; animation-duration: 80s; animation-delay: -20s; }
+@keyframes aweDrift { to { transform: translateX(170vw); } }
+.awe-text { position: relative; max-width: 560px; padding: 0 28px; text-align: center; color: #eef1ff; font-family: Jua, sans-serif; font-size: clamp(1.15rem, 3.6vw, 1.6rem); line-height: 1.6; opacity: 0; text-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+.awe-text.show { animation: aweLine 9s ease forwards; }
+@keyframes aweLine { 0% { opacity: 0; transform: translateY(8px); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.awe-bar { position: absolute; left: 50%; bottom: 40px; width: min(260px, 60vw); height: 4px; margin-left: calc(min(260px, 60vw) / -2); border-radius: 4px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.awe-bar i { display: block; height: 100%; width: 0; background: rgba(255, 255, 255, .7); }
+.awe-end { position: relative; text-align: center; color: #eef1ff; font-family: Jua, sans-serif; font-size: 1.25rem; }
+.awe-end p { margin: 0 0 16px; }
+.awe-x { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border: none; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; font-size: 1.1rem; cursor: pointer; }
+
+/* 마음 날씨 연못 · 걱정 상자 */
+.worry-open { display: block; width: 100%; margin-top: 12px; padding: 11px 14px; border: 1.5px dashed #9cc3d6; border-radius: 16px; background: #f2f9fc; color: #3c6478; font-family: Jua, sans-serif; font-size: .95rem; text-align: left; cursor: pointer; }
+.worry-open small { display: block; font-family: 'Gowun Dodum', sans-serif; font-size: .78rem; opacity: .8; margin-top: 2px; }
+#worryModal textarea { resize: none; margin-bottom: 10px; }
+#worryWhen { margin-bottom: 10px; }
+.worry-stat { font-size: .85rem; color: #3c6478; margin: 8px 0; line-height: 1.5; }
+.worry-stat:empty { display: none; }
+.worry-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; max-height: 300px; overflow-y: auto; }
+.worry-item { border-radius: 14px; padding: 10px 12px; background: #fff; box-shadow: 0 1px 5px rgba(0, 0, 0, .06); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.worry-item.ready { flex-direction: column; align-items: stretch; background: #fffbe8; border: 1.5px solid #f2dd9b; }
+.worry-item.help { flex-direction: column; align-items: stretch; background: #f4f0fb; }
+.worry-item.done { opacity: .7; }
+.wi-text { margin: 0; font-size: .95rem; color: var(--ink); line-height: 1.45; flex: 1; }
+.wi-text.sm { font-size: .84rem; }
+.wi-q { margin: 6px 0; font-size: .85rem; color: var(--ink-soft); line-height: 1.5; }
+.wi-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.wi-row button { flex: 1; padding: 9px 10px; font-size: .84rem; }
+.wi-lock { font-size: 1.1rem; }
+.wi-when { flex: 1; font-size: .86rem; color: var(--ink-soft); }
+.wi-del { border: none; background: transparent; color: #b9a99a; cursor: pointer; font-size: .9rem; }
+
+/* 숨 쉬는 나무 · 생각 구름 */
+.tk-input .form-input { margin-bottom: 8px; }
+.tk-ex { margin-bottom: 10px; }
+.tk-stage { text-align: center; }
+.tk-sky { position: relative; height: 170px; border-radius: 20px; overflow: hidden; background: linear-gradient(180deg, #9fd0f0, #dff1fb); display: grid; place-items: center; margin-bottom: 10px; }
+.tk-cloud { position: relative; max-width: 85%; padding: 18px 22px; border-radius: 60px; background: #fff; box-shadow: 0 8px 22px rgba(80, 130, 170, .25); font-size: 1rem; font-weight: 700; color: #4a5a68; line-height: 1.45; transition: font-size .6s, color .6s; }
+.tk-cloud::before, .tk-cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; z-index: -1; }
+.tk-cloud::before { width: 60px; height: 60px; top: -24px; left: 22%; }
+.tk-cloud::after { width: 46px; height: 46px; top: -16px; right: 20%; }
+.tk-cloud.named { font-size: .9rem; color: #6b7c8a; }
+.tk-cloud.drift { animation: tkDrift 9s ease-in forwards; }
+@keyframes tkDrift { 0% { transform: translateX(0) scale(1); opacity: 1; } 100% { transform: translateX(120%) translateY(-30px) scale(.7); opacity: 0; } }
+.tk-say { min-height: 3em; font-size: .9rem; color: var(--ink-soft); line-height: 1.55; margin: 4px 0 8px; }
+.tk-done p { font-size: .95rem; color: var(--ink); margin: 0 0 10px; }

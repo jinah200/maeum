@@ -210,7 +210,7 @@ const BAD_WORDS = [
   '시발', '씨발', '씨빨', '시팔', '씨팔', '개새끼', '새끼', '개색', '병신', '지랄', '좆', '존나',
   '닥쳐', '꺼져', '엿먹', '미친놈', '미친년', '등신', '애미', '애비', '창녀', '걸레', '강간',
   '자살해', '죽어버려', '꺼지라', '싸가지', '쓰레기같', '찐따', '장애인같', '느금',
-  'fuck', 'shit', 'bitch', 'asshole'
+  'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'cunt', 'slut', 'whore', 'retard', 'faggot', 'nigg', 'dickhead', 'killyourself'
 ];
 const BAD_CHO = ['ㅅㅂ', 'ㅄ', 'ㅂㅅ', 'ㅆㅂ', 'ㅈㄹ', 'ㄷㅊ', 'ㄱㅅㄲ', 'ㅈㄴ', 'ㅁㅊ'];
 const PHONE_RE = /(01[016789])[-\s.]?\d{3,4}[-\s.]?\d{4}/;
@@ -1194,7 +1194,7 @@ function nick_(body) {
 function safeName_(raw) {
   raw = String(raw || '').trim();
   if (!raw) return '';
-  if (raw.length > 12) raw = raw.slice(0, 12);
+  if (raw.length > 20) raw = raw.slice(0, 20);
   if (PHONE_RE.test(raw) || /\d{8,}/.test(raw) || MAIL_RE.test(raw) || LINK_RE.test(raw)) return '';
   var vs = variants_(raw);
   for (var i = 0; i < BAD_WORDS.length; i++) {
@@ -1207,7 +1207,7 @@ function safeName_(raw) {
 function resolveNick_(body) {
   var raw = String(body.nick || '').trim();
   if (!raw) return { ok: true, nick: nick_(body) };
-  if (raw.length > 12) return { ok: false, reason: '이름은 12자 이내로 적어 주세요.' };
+  if (raw.length > 20) return { ok: false, reason: '이름은 20자 이내로 적어 주세요.' };
   if (PHONE_RE.test(raw) || /\d{8,}/.test(raw) || MAIL_RE.test(raw) || LINK_RE.test(raw)) return { ok: false, reason: '이름에 연락처·링크는 담을 수 없어요.' };
   var vs = variants_(raw);
   for (var i = 0; i < BAD_WORDS.length; i++) {
