@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=23" />
+  <link rel="stylesheet" href="css/style.css?v=24" />
   <style>[hidden]{display:none !important;}</style>
 </head>
 <body class="t-day">
@@ -48,6 +48,7 @@
     <div class="sun" id="sun"></div>
     <div class="aurora"></div>
     <div class="clouds" id="clouds"></div>
+    <div class="fest-layer" id="festLayer"><div class="fest-glow"></div><div class="fest-bokeh" id="festBokeh"></div><svg class="garland" id="garland" aria-hidden="true"></svg></div>
     <div class="para far-mtn" id="farMtn"></div>
     <div class="santa-layer" id="santaLayer"></div>
     <div class="para hills" id="hills"><div class="hill hill-3"></div><div class="hill hill-2"></div></div>
@@ -92,7 +93,7 @@
     </div>
   </header>
 
-  <p class="slogan" id="slogan" aria-hidden="true">당신의 마음이 편안해지는 곳</p>
+  <p class="slogan" id="slogan" aria-hidden="true">🌿 마음쉼터 · 당신의 마음이 편안해지는 곳</p>
 
   <div class="spacer"></div>
 
@@ -119,7 +120,21 @@
 
   <!-- ===== 하단: 쉼터 바로가기 ===== -->
   <nav class="dock" id="controls" aria-label="쉼터 바로가기">
-    <p class="dock-credit">Made by. 똑지나쌤</p>
+    <div class="dock-top">
+      <button class="tools-toggle" id="toolsToggle" type="button" aria-expanded="false" aria-controls="toolsRow">🧰 마음 쉼 도구 <span class="tt-arrow">▴</span></button>
+      <p class="dock-credit">Made by. 똑지나쌤</p>
+    </div>
+    <div class="tools-row" id="toolsRow">
+      <span class="tools-label">🧰 마음 쉼 도구</span>
+      <button class="tool-chip" data-tool="awe" type="button">🌌 하늘 올려다보기</button>
+      <button class="tool-chip" data-tool="worry" type="button">🗃️ 걱정 상자</button>
+      <button class="tool-chip" data-tool="think" type="button">☁️ 생각 구름</button>
+      <button class="tool-chip" data-tool="ground" type="button">🖐️ 지금 여기</button>
+      <button class="tool-chip" data-tool="kind" type="button">💛 친절 미션</button>
+      <button class="tool-chip" data-tool="forest" type="button">🌲 숲 소리</button>
+      <button class="tool-chip" data-tool="waves" type="button">🌊 파도 소리</button>
+      <button class="tool-chip research" data-tool="research" type="button">🔬 연구 이야기</button>
+    </div>
     <div class="dock-track" id="dockTrack"></div>
   </nav>
 
@@ -174,6 +189,7 @@
     <div class="modal" data-theme="sand">
       <div class="m-head"><span class="m-ico">🪧</span><h2>쉼터 광장</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
       <p class="modal-desc">마음쉼터에 온 걸 환영해요. 천천히 둘러보세요.</p>
+      <button class="research-cta" id="researchCta" type="button"><span>🔬</span><b>이 쉼터는 심리학 연구로 만들었어요</b><small>코너마다 어떤 학자의 어떤 연구인지 볼 수 있어요 ›</small></button>
       <div class="kind-card" data-kind-card></div>
       <ul class="guide-list">
         <li><b>빠른 이동</b> 아래 메뉴나 🗺️ 지도에서 쉼터를 누르면 걷지 않고 바로 들어가요.</li>
@@ -670,7 +686,7 @@
       <div class="m-head"><span class="m-ico">🍃</span><h2>숲의 계절과 시간</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
       <p class="modal-desc">숲을 어떤 계절로 볼까요?</p>
       <div class="season-grid" id="seasonGrid"></div>
-      <p class="winter-note" id="winterNote" hidden>⛄ 겨울 숲은 언제나 눈 내리는 밤이에요. 트리에 불이 반짝여요.</p>
+      <p class="winter-note" id="winterNote" hidden>🎄 겨울 숲은 크리스마스 축제 중이에요. 시간을 밤으로 바꾸면 반짝이는 밤 축제도 볼 수 있어요.</p>
       <div id="timeSection">
         <p class="modal-desc" style="margin-top:14px">하루 중 시간도 골라요.</p>
         <div class="season-grid time" id="timeGrid"></div>
@@ -727,6 +743,27 @@
     <p>마음을 올리는 중…</p>
   </div>
 
+  <!-- ===== 연구 이야기 ===== -->
+  <div class="modal-backdrop" id="researchModal" hidden>
+    <div class="modal modal-board" data-theme="sand">
+      <div class="m-head"><span class="m-ico">🔬</span><h2>연구로 만든 마음쉼터</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
+      <p class="modal-desc">마음쉼터의 코너들은 마음을 편안하게 하는 심리학 연구를 바탕으로 만들었어요. 누르면 그 코너로 가요.</p>
+      <div class="research-list" id="researchList"></div>
+      <p class="counter center">연구 결과는 많은 사람의 평균이에요. 마음이 계속 힘들면 믿을 수 있는 어른·선생님·전문가와 이야기해요.</p>
+    </div>
+  </div>
+
+  <!-- ===== 들어올 때 인사 ===== -->
+  <div class="welcome-card" id="welcomeCard" hidden>
+    <button class="wl-x" id="wlX" type="button" aria-label="닫기">✕</button>
+    <p class="wl-title">🌿 마음쉼터에 온 걸 환영해요</p>
+    <p class="wl-body">여기서는 서두르지 않아도 돼요. 숨을 한 번 천천히 쉬고, 마음이 가는 곳으로 걸어가 봐요.</p>
+    <div class="wl-acts">
+      <button class="btn-primary" id="wlBreath" type="button">🍃 숨 한 번 쉬고 시작</button>
+      <button class="btn-ghost" id="wlResearch" type="button">🔬 연구 이야기</button>
+    </div>
+  </div>
+
   <!-- ===== 하늘 올려다보기 ===== -->
   <div class="awe" id="aweOverlay" hidden>
     <div class="awe-sky" id="aweSky"></div>
@@ -740,13 +777,13 @@
     <button class="awe-x" id="aweX" type="button" aria-label="닫기">✕</button>
   </div>
 
-  <script src="js/i18n.js?v=23"></script>
-  <script src="js/config.js?v=23"></script>
-  <script src="js/badwords.js?v=23"></script>
-  <script src="js/quotes.js?v=23"></script>
-  <script src="js/calm.js?v=23"></script>
-  <script src="js/i18n-en.js?v=23"></script>
-  <script src="js/art.js?v=23"></script>
-  <script src="js/app.js?v=23"></script>
+  <script src="js/i18n.js?v=24"></script>
+  <script src="js/config.js?v=24"></script>
+  <script src="js/badwords.js?v=24"></script>
+  <script src="js/quotes.js?v=24"></script>
+  <script src="js/calm.js?v=24"></script>
+  <script src="js/i18n-en.js?v=24"></script>
+  <script src="js/art.js?v=24"></script>
+  <script src="js/app.js?v=24"></script>
 </body>
 </html>

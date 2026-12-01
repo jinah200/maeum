@@ -332,6 +332,11 @@
       e.style.setProperty('--box', gcol[randInt(gcol.length)]); e.style.setProperty('--rib', rcol[randInt(rcol.length)]);
       decorEl.appendChild(e); decor.push({ el: e, x: rand(30, W - 30), d: rand(0, 1) });
     }
+    {
+      // 광장 옆 큰 축제 트리
+      const e = el('div', 'xtree xmega', A.XTREE + '<span class="xm-lights"></span><span class="xm-star">✦</span>');
+      decorEl.appendChild(e); decor.push({ el: e, x: 575, d: 0.02 });
+    }
     for (let i = 0; i < 5; i++) {
       const e = el('div', 'xsnow', A.SNOWMAN);
       decorEl.appendChild(e); decor.push({ el: e, x: rand(100, W - 100), d: rand(0.1, 0.8) });
@@ -1125,11 +1130,11 @@
   }
 
   /* ===================== 모달 ===================== */
-  const MODALS = ['introModal', 'guideModal', 'breathModal', 'beadsModal', 'boardModal', 'wishModal', 'starsModal', 'shopModal', 'gardenModal', 'pondModal', 'rainModal', 'walletModal', 'bookModal', 'mapModal', 'linksModal', 'linkFormModal', 'musicModal', 'seasonModal', 'readingModal', 'templeModal', 'giftModal', 'talkModal', 'worryModal'];
+  const MODALS = ['introModal', 'guideModal', 'breathModal', 'beadsModal', 'boardModal', 'wishModal', 'starsModal', 'shopModal', 'gardenModal', 'pondModal', 'rainModal', 'walletModal', 'bookModal', 'mapModal', 'linksModal', 'linkFormModal', 'musicModal', 'seasonModal', 'readingModal', 'templeModal', 'giftModal', 'talkModal', 'worryModal', 'researchModal'];
   const ZONE_OF_MODAL = { guideModal: 'plaza', breathModal: 'tree', beadsModal: 'spring', boardModal: 'lantern', starsModal: 'hill', shopModal: 'shop', gardenModal: 'garden', pondModal: 'pond', rainModal: 'rain', linksModal: 'links', readingModal: 'reading', templeModal: 'temple' };
   const modalOpen = () => MODALS.some((id) => !$(id).hidden) || !$('aweOverlay').hidden || !$('ritual').hidden || !$('loading').hidden || !$('stairGame').hidden;
   const isTyping = () => { const a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT'); };
-  function openModal(id) { $(id).hidden = false; const pk = $('wishPeek'); if (pk) pk.hidden = true; }
+  function openModal(id) { $(id).hidden = false; const pk = $('wishPeek'); if (pk) pk.hidden = true; const wc = $('welcomeCard'); if (wc) wc.hidden = true; }
   function closeModal(id) {
     if ($(id).hidden) return;
     if (id === 'introModal' && !profile) return;
@@ -1668,6 +1673,153 @@
   }));
   $('breathAgain').addEventListener('click', startBreath);
 
+
+
+  /* ===================== v24 · 아래 도구 줄 · 연구 이야기 · 축제 · 인사 ===================== */
+  const RESEARCH = [
+    { ico: '🍃', zone: 'tree', go: 'breath', modal: 'breathModal',
+      eff: L('천천히, 길게 내쉬는 숨은 몸의 긴장을 풀어 주는 신경을 깨워 마음을 가라앉혀요.', 'Slow breathing with long exhales calms the body and eases anxiety.'),
+      who: 'Zaccaro et al. (2018)', what: L('느린 호흡 연구 종합', 'review of slow-breathing studies') },
+    { ico: '🖐️', zone: 'tree', go: 'ground', name: L('지금 여기 (5·4·3·2·1)', 'Here & now (5·4·3·2·1)'),
+      eff: L('지금 이 순간의 감각에 주의를 두면 걱정의 소용돌이에서 빠져나올 수 있어요.', 'Paying attention to your senses right now helps you step out of a worry spiral.'),
+      who: 'Jon Kabat-Zinn (1979~)', what: L('마음챙김 스트레스 완화(MBSR)', 'Mindfulness-Based Stress Reduction') },
+    { ico: '☁️', zone: 'tree', go: 'think', name: L('생각 구름', 'Thought clouds'),
+      eff: L('생각을 ‘사실’이 아닌 ‘지나가는 생각’으로 바라보면, 그 생각의 힘이 약해져요.', 'Seeing a thought as “just a thought,” not a fact, makes it lose its grip.'),
+      who: 'Steven C. Hayes', what: L('수용전념치료(ACT) · 인지적 탈융합', 'ACT · cognitive defusion') },
+    { ico: '📿', zone: 'spring', modal: 'beadsModal',
+      eff: L('숨을 하나씩 세는 일은 흩어진 주의를 모으고 마음챙김을 키우는 연습이에요.', 'Counting breaths one by one gathers your attention and builds mindfulness.'),
+      who: 'Levinson et al. (2014)', what: L('호흡 세기 연구', 'breath-counting study') },
+    { ico: '🏮', zone: 'lantern', modal: 'boardModal',
+      eff: L('마음을 글로 적으면 감정이 정리되고, 바라는 것을 적으면 희망이 자라요.', 'Writing about feelings helps sort them out, and writing hopes helps hope grow.'),
+      who: 'James Pennebaker (1986~) · C. R. Snyder', what: L('표현적 글쓰기 · 희망 이론', 'expressive writing · hope theory') },
+    { ico: '🌷', zone: 'garden', modal: 'gardenModal',
+      eff: L('날마다 좋았던 일과 그 이유를 적으면 행복감이 오래가요.', 'Writing down good things and why they happened makes happiness last longer.'),
+      who: 'Martin Seligman et al. (2005)', what: L('‘세 가지 좋은 일’ 연구', '“Three Good Things” study') },
+    { ico: '💛', zone: 'plaza', go: 'kind', name: L('오늘의 친절 미션', 'Today’s kindness mission'),
+      eff: L('4주 동안 매주 친절 세 가지를 실천한 9~11세 학생들은 친구들과 더 가까워졌어요.', 'Kids aged 9–11 who did three kind acts a week for four weeks became closer with classmates.'),
+      who: 'Layous, Lyubomirsky et al. (2012)', what: L('초등학생 친절 실험', 'kindness study with students') },
+    { ico: '🌦️', zone: 'pond', modal: 'pondModal',
+      eff: L('감정에 이름을 붙이기만 해도 뇌의 불안 신호(편도체)가 줄어들어요.', 'Simply putting feelings into words calms the brain’s alarm center (amygdala).'),
+      who: 'Matthew Lieberman et al. (2007) · Marc Brackett', what: L('감정 이름 붙이기 · 예일대 RULER', 'affect labeling · Yale RULER') },
+    { ico: '🗃️', zone: 'pond', go: 'worry', name: L('걱정 상자', 'Worry box'), modal: 'worryModal',
+      eff: L('걱정을 정해 둔 때로 미루면 걱정이 줄어요. 한 연구에서는 걱정한 일의 약 91%가 실제로 일어나지 않았어요.', 'Postponing worry to a set time reduces it. In one study, about 91% of worries never came true.'),
+      who: 'Borkovec (1983) · LaFreniere & Newman (2020)', what: L('걱정 미루기 · 걱정 결과 확인', 'worry postponement · worry outcomes') },
+    { ico: '☔', zone: 'rain', modal: 'rainModal',
+      eff: L('자연의 소리를 들으면 스트레스에서 더 빨리 회복되고, 자연 풍경은 지친 주의력을 되살려요.', 'Nature sounds speed up stress recovery, and nature scenes restore tired attention.'),
+      who: 'Alvarsson et al. (2010) · Kaplan & Kaplan (1989)', what: L('자연의 소리 · 주의 회복 이론', 'nature sounds · Attention Restoration Theory') },
+    { ico: '🌌', zone: 'hill', go: 'awe', name: L('하늘 올려다보기 · 별빛 언덕', 'Look up at the sky · Starlight Hill'), modal: 'starsModal',
+      eff: L('넓고 큰 것을 보며 느끼는 ‘우와!’ 경외감은 걱정을 작게 하고 기분을 밝게 해요.', 'The “wow!” feeling of awe makes worries feel smaller and lifts your mood.'),
+      who: 'Keltner & Haidt (2003) · Sturm et al. (2020)', what: L('경외감 · 경외감 산책', 'awe · awe walks') },
+    { ico: '🪜', zone: 'stair',
+      eff: L('한 칸씩 해내는 작은 성공 경험이 ‘나도 할 수 있다’는 믿음을 키워요.', 'Small step-by-step successes build the belief “I can do it.”'),
+      who: 'Albert Bandura (1977)', what: L('자기효능감', 'self-efficacy') },
+    { ico: '🏔️', zone: 'temple', modal: 'templeModal',
+      eff: L('천천히 걸으며 걸음과 소리에 주의를 두는 걷기 명상은 마음을 고요하게 해요.', 'Walking slowly while noticing steps and sounds quiets the mind.'),
+      who: 'Jon Kabat-Zinn', what: L('마음챙김 걷기 명상', 'mindful walking meditation') },
+    { ico: '💬', name: L('마을 친구와 이야기', 'Talk with village friends'), modal: 'talkModal',
+      eff: L('판단하지 않고 공감하며 들어 주는 대화는 마음에 안전함을 줘요.', 'Being listened to with empathy, without judgment, helps us feel safe.'),
+      who: 'Carl Rogers (1957)', what: L('공감적 경청', 'empathic listening') },
+    { ico: '📖', zone: 'reading', modal: 'readingModal',
+      eff: L('실수한 나에게도 친구에게 하듯 다정하게 말하는 자기자비는 마음의 회복력을 키워요.', 'Self-compassion — talking to yourself like a kind friend — builds resilience.'),
+      who: 'Kristin Neff (2003)', what: L('자기자비', 'self-compassion') },
+    { ico: '🎁', name: L('숲 선물 · 좋은 말', 'Forest gifts · good words'), modal: 'giftModal',
+      eff: L('작은 기쁨과 따뜻한 말은 생각을 넓히고 마음의 힘을 차곡차곡 쌓아요.', 'Small joys and warm words broaden thinking and build inner strength.'),
+      who: 'Barbara Fredrickson (2001)', what: L('확장-구축 이론', 'broaden-and-build theory') },
+  ];
+  const resName = (r) => r.name || (r.zone ? zoneById(r.zone).name : '');
+  function goTool(t) {
+    if (t === 'awe') { openAwe(); return; }
+    if (t === 'worry') { openWorry(); return; }
+    if (t === 'research') { openResearch(); return; }
+    if (t === 'kind') { enterZone('plaza'); setTimeout(() => { const c = document.querySelector('#guideModal .kind-card'); if (c) c.scrollIntoView({ block: 'center' }); }, 60); return; }
+    if (t === 'think' || t === 'ground' || t === 'breath') { enterZone('tree'); setBreathMode(t); return; }
+    if (t === 'forest' || t === 'waves') { enterZone('rain'); const b = document.querySelector('#rainSound [data-s="' + t + '"]'); if (b) b.click(); return; }
+  }
+  function openResearch() {
+    const list = $('researchList'); list.textContent = '';
+    RESEARCH.forEach((r) => {
+      const b = el('button', 'res-item', ''); b.type = 'button';
+      const ico = el('span', 'ri-ico'); ico.textContent = r.ico;
+      const body = el('span', 'ri-body');
+      const nm = el('b', 'ri-name'); nm.textContent = resName(r);
+      const ef = el('span', 'ri-eff'); ef.textContent = r.eff;
+      const wh = el('span', 'ri-who'); wh.textContent = '📚 ' + r.who + ' — ' + r.what;
+      body.append(nm, ef, wh); b.append(ico, body);
+      if (r.go || r.zone) b.addEventListener('click', () => { closeModal('researchModal'); if (r.go) goTool(r.go); else enterZone(r.zone); });
+      else b.classList.add('static');
+      list.appendChild(b);
+    });
+    openModal('researchModal');
+  }
+  // 각 코너 아래에 ‘바탕 연구’ 한 줄
+  RESEARCH.forEach((r) => {
+    if (!r.modal || !$(r.modal) || r.go === 'worry' && r.modal !== 'worryModal') return;
+    const box = $(r.modal).querySelector('.modal'); if (!box || box.querySelector('.res-note')) return;
+    const p = el('button', 'res-note', ''); p.type = 'button';
+    p.textContent = '📚 ' + L('바탕 연구', 'Based on') + ' · ' + r.who + ' — ' + r.what + ' ›';
+    p.addEventListener('click', () => { closeModal(r.modal); openResearch(); });
+    box.appendChild(p);
+  });
+  document.querySelectorAll('.tool-chip').forEach((b) => b.addEventListener('click', () => goTool(b.dataset.tool)));
+  $('researchCta').addEventListener('click', () => { closeModal('guideModal'); openResearch(); });
+  // 모바일: 도구 줄을 접었다 펼쳤다
+  function setToolsOpen(open) {
+    document.body.classList.toggle('tools-open', open);
+    $('toolsToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    store.set('ms_tools', open ? 1 : 0);
+    if (typeof layout === 'function') setTimeout(layout, 30);
+  }
+  setToolsOpen(!!store.get('ms_tools', 0));
+  // 아래 메뉴 높이만큼 ‘들어가기’ 버튼을 올려요
+  const setDockH = () => document.documentElement.style.setProperty('--dockH', $('controls').offsetHeight + 'px');
+  setDockH();
+  if (window.ResizeObserver) new ResizeObserver(setDockH).observe($('controls'));
+  $('toolsToggle').addEventListener('click', () => setToolsOpen(!document.body.classList.contains('tools-open')));
+
+  /* ----- 크리스마스 축제 꾸미기 (꼬마전구 줄 · 반짝이) ----- */
+  function buildFest() {
+    const svg = $('garland'), w = Math.max(320, window.innerWidth), h = 70;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h); svg.setAttribute('width', w); svg.setAttribute('height', h);
+    const swags = Math.max(2, Math.round(w / 260)), sw = w / swags, cols = ['#ff5a5a', '#ffd34e', '#5fd38a', '#5ab4ff', '#ff8ad0'];
+    let out = '', k = 0;
+    for (let i = 0; i < swags; i++) {
+      const x0 = i * sw, x1 = x0 + sw, dip = 30 + (i % 2) * 8;
+      out += '<path d="M' + x0 + ' 6 Q' + (x0 + sw / 2) + ' ' + (6 + dip * 2) + ' ' + x1 + ' 6" fill="none" stroke="#3f5b3f" stroke-width="2"/>';
+      const nb = Math.max(5, Math.round(sw / 34));
+      for (let j = 1; j < nb; j++) {
+        const t = j / nb, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (x0 + sw / 2) + t * t * x1, y = (1 - t) * (1 - t) * 6 + 2 * (1 - t) * t * (6 + dip * 2) + t * t * 6;
+        const c = cols[k % cols.length];
+        out += '<ellipse class="bulb b' + (k % 3) + '" cx="' + x.toFixed(1) + '" cy="' + (y + 6).toFixed(1) + '" rx="4.2" ry="6" fill="' + c + '" style="--bc:' + c + '"/>';
+        k++;
+      }
+    }
+    svg.innerHTML = out;
+    const bk = $('festBokeh');
+    if (!bk.childElementCount) {
+      const bc = ['255,214,120', '255,150,190', '140,210,255', '255,255,255'];
+      for (let i = 0; i < 22; i++) {
+        const d = el('i', 'bk'); const c = bc[randInt(bc.length)], sz = rand(10, 34);
+        d.style.cssText = 'left:' + rand(0, 100).toFixed(1) + '%;top:' + rand(8, 52).toFixed(1) + '%;width:' + sz.toFixed(0) + 'px;height:' + sz.toFixed(0) + 'px;--bk:' + c + ';animation-duration:' + rand(3, 7).toFixed(1) + 's;animation-delay:' + (-rand(0, 7)).toFixed(1) + 's';
+        bk.appendChild(d);
+      }
+    }
+  }
+  buildFest();
+  let festT = null;
+  window.addEventListener('resize', () => { clearTimeout(festT); festT = setTimeout(buildFest, 200); });
+
+  /* ----- 들어올 때 인사 (마음쉼터에 온 걸 환영해요) ----- */
+  let wlTimer = null;
+  function hideWelcome() { clearTimeout(wlTimer); $('welcomeCard').hidden = true; }
+  function showWelcome() {
+    store.set('ms_welcome', today());
+    $('welcomeCard').hidden = false;
+    clearTimeout(wlTimer); wlTimer = setTimeout(hideWelcome, 14000);
+  }
+  $('wlX').addEventListener('click', hideWelcome);
+  ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, (e) => { if (!$('welcomeCard').hidden && !e.target.closest('#welcomeCard') && (ev === 'pointerdown' || KEYMAP[e.key])) hideWelcome(); }, true));
+  $('wlBreath').addEventListener('click', () => { hideWelcome(); enterZone('tree'); setBreathMode('breath'); });
+  $('wlResearch').addEventListener('click', () => { hideWelcome(); openResearch(); });
 
   /* ===================== v23 · 마음 쉼 도구 (심리학 연구 바탕) ===================== */
   const HEAVY_RE = /죽|자살|사라지고\s*싶|없어지고\s*싶|\bdie\b|\bkill\b|disappear/i;
@@ -3279,7 +3431,7 @@
       snow.appendChild(f);
     }
   }
-  function applySeason(id) {
+  function applySeason(id, init) {
     const wasWinter = season === 'winter';
     season = id; store.set('ms_season', id);
     SEASONS.forEach((s) => document.body.classList.remove('se-' + s.id));
@@ -3287,7 +3439,7 @@
     document.body.classList.toggle('xmas', id === 'winter');
     buildWeather();
     $('seasonBtn').textContent = (SEASONS.find((s) => s.id === id) || SEASONS[0]).ico;
-    if (id === 'winter') { timeAuto = false; applyTime(3); } // 겨울은 언제나 밤
+    if (id === 'winter') { if (!wasWinter || init || timeIdx < 0) { timeAuto = false; applyTime(1); } } // 겨울은 밝은 크리스마스 축제 (밤도 고를 수 있어요)
     else if (wasWinter) { timeAuto = true; applyTime(autoTime()); }
   }
   function openSeason() {
@@ -3299,9 +3451,9 @@
       grid.appendChild(b);
     });
     const winter = season === 'winter';
-    $('timeSection').style.display = winter ? 'none' : '';
+    $('timeSection').style.display = '';
     $('winterNote').hidden = !winter;
-    if (!winter) {
+    {
       const tg = $('timeGrid'); tg.textContent = '';
       TIMES.forEach((t, i) => {
         const b = el('button', 'season-opt' + (i === timeIdx && !timeAuto ? ' on' : ''), `<span class="so-ico">${t[1]}</span><span class="so-name">${t[2]}</span>`);
@@ -3981,6 +4133,7 @@
     applyMyLook();
     $('introModal').hidden = true;
     if (firstTime) welcome();
+    if (store.get('ms_welcome', '') !== today()) setTimeout(showWelcome, firstTime ? 900 : 300);
     pushPresence();
   });
   function welcome() {
@@ -3993,7 +4146,7 @@
   function start() {
     rollDay();
     applyTime(autoTime());
-    applySeason(season);
+    applySeason(season, true);
     setInterval(() => { if (timeAuto) { const t = autoTime(); if (t !== timeIdx) applyTime(t); } }, 300000);
     measure();
     buildScene();
@@ -4019,6 +4172,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) for (const k in keys) keys[k] = false; });
 
     if (!profile) openIntro();
+    else if (store.get('ms_welcome', '') !== today()) setTimeout(showWelcome, 1200);
     else setTimeout(() => toast(isTouch ? '가고 싶은 곳을 눌러 걸어 보세요.' : '방향키로 걸어 보세요. 쉼터 앞에서 Enter!', 3800), 500);
 
     const todayKey = 'ms_visit_' + new Date().toISOString().slice(0, 10);
@@ -4037,7 +4191,7 @@
     setInterval(() => { if (!document.hidden) refreshState(false); }, 20000);
 
     // 시험용 창(개발자가 확인할 때만 사용)
-    window.__ms = { openAwe, closeAwe, openWorry, renderWorry, resolveWorry, worries, doKind, renderKindCards, runThink, me, others, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
+    window.__ms = { openResearch, goTool, showWelcome, hideWelcome, setToolsOpen, RESEARCH, openAwe, closeAwe, openWorry, renderWorry, resolveWorry, worries, doKind, renderKindCards, runThink, me, others, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
   }
   start();
 })();

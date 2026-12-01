@@ -1577,3 +1577,95 @@ body.t-night .lang-btn { background: rgba(30,40,70,.55); color: #eef1fb; border-
 @keyframes tkDrift { 0% { transform: translateX(0) scale(1); opacity: 1; } 100% { transform: translateX(120%) translateY(-30px) scale(.7); opacity: 0; } }
 .tk-say { min-height: 3em; font-size: .9rem; color: var(--ink-soft); line-height: 1.55; margin: 4px 0 8px; }
 .tk-done p { font-size: .95rem; color: var(--ink); margin: 0 0 10px; }
+
+/* ===== v24 — 아래 도구 줄 ===== */
+.dock-top { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.dock-top .dock-credit { margin: 0 16px 4px 0; }
+.tools-toggle { display: none; }
+.tools-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 12px 2px; scrollbar-width: none; justify-content: safe center; }
+.tools-row::-webkit-scrollbar { display: none; }
+.tools-label { flex: none; font-family: Jua, sans-serif; font-size: .78rem; color: var(--ink-soft); padding: 0 4px; }
+.tool-chip { flex: none; border: none; cursor: pointer; padding: 6px 11px; border-radius: 999px; background: rgba(255, 255, 255, .86); color: var(--ink); font-size: .8rem; font-weight: 700; box-shadow: 0 2px 8px rgba(60, 70, 50, .12), inset 0 0 0 1px rgba(255, 255, 255, .6); transition: transform .12s, background .2s; white-space: nowrap; }
+.tool-chip:hover { transform: translateY(-1px); background: #fff; }
+.tool-chip.research { background: linear-gradient(135deg, #fff4d6, #ffe6ea); }
+body.t-night .tools-label { color: #d3daf0; }
+@media (max-width: 560px) {
+  .dock-top { justify-content: space-between; padding: 0 10px; }
+  .dock-top .dock-credit { margin: 0 0 3px; }
+  .tools-toggle { display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer; padding: 4px 11px; margin-bottom: 3px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--ink); font-family: Jua, sans-serif; font-size: .78rem; box-shadow: 0 2px 8px rgba(60, 70, 50, .14); }
+  .tt-arrow { display: inline-block; transition: transform .2s; font-size: .7rem; }
+  body.tools-open .tt-arrow { transform: rotate(180deg); }
+  .tools-row { display: none; flex-wrap: wrap; justify-content: center; overflow: visible; padding: 2px 10px 4px; }
+  body.tools-open .tools-row { display: flex; }
+  .tools-label { display: none; }
+  .tool-chip { padding: 6px 10px; font-size: .76rem; }
+}
+
+/* ===== v24 — 연구 이야기 ===== */
+.research-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin: 0 0 12px; padding: 12px 14px 12px 50px; position: relative; border: 1.5px solid #e9d7ad; border-radius: 18px; background: linear-gradient(135deg, #fffaf0, #fff1e4); cursor: pointer; text-align: left; }
+.research-cta span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; }
+.research-cta b { font-family: Jua, sans-serif; font-weight: 400; font-size: .98rem; color: var(--ink); }
+.research-cta small { font-size: .78rem; color: var(--ink-soft); }
+.research-list { display: flex; flex-direction: column; gap: 8px; max-height: 58vh; overflow-y: auto; margin: 4px 0 10px; }
+.res-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 12px; border: none; border-radius: 16px; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .06); cursor: pointer; text-align: left; transition: transform .1s; }
+.res-item:hover { transform: translateY(-1px); }
+.res-item.static { cursor: default; }
+.ri-ico { flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: #f6efe0; font-size: 1.1rem; }
+.ri-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ri-name { font-family: Jua, sans-serif; font-weight: 400; font-size: .95rem; color: var(--ink); }
+.ri-eff { font-size: .84rem; color: var(--ink); line-height: 1.5; }
+.ri-who { font-size: .74rem; color: #8a7a5a; line-height: 1.45; }
+.res-note { display: block; width: 100%; margin: 12px 0 0; padding: 7px 10px; border: none; border-top: 1px dashed rgba(120, 110, 80, .25); background: transparent; color: #8a7a5a; font-size: .72rem; line-height: 1.45; text-align: center; cursor: pointer; }
+.res-note:hover { color: #5d5236; }
+
+/* ===== v24 — 들어올 때 인사 ===== */
+.welcome-card { position: fixed; z-index: 30; left: 50%; top: calc(70px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(400px, 92vw); padding: 16px 18px 14px; border-radius: 22px; background: rgba(255, 253, 247, .96); box-shadow: 0 14px 40px rgba(40, 50, 40, .22), inset 0 0 0 1.5px #e5efd8; text-align: center; animation: wlIn .7s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes wlIn { from { opacity: 0; transform: translate(-50%, -14px) scale(.96); } to { opacity: 1; transform: translateX(-50%); } }
+.wl-title { margin: 0 0 6px; font-family: Jua, sans-serif; font-size: 1.12rem; color: #3f6b3a; }
+.wl-body { margin: 0 0 12px; font-size: .9rem; color: var(--ink); line-height: 1.6; }
+.wl-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.wl-acts button { padding: 9px 14px; font-size: .86rem; }
+.wl-x { position: absolute; top: 8px; right: 10px; border: none; background: transparent; color: #a99f8e; font-size: .95rem; cursor: pointer; }
+
+/* ===== v24 — 밝은 크리스마스 축제 (겨울 기본) ===== */
+.fest-layer { position: absolute; inset: 0; pointer-events: none; display: none; }
+body.se-winter .fest-layer { display: block; }
+.garland { position: absolute; left: 0; top: calc(52px + env(safe-area-inset-top)); overflow: visible; }
+.garland .bulb { filter: drop-shadow(0 0 4px var(--bc)); animation: bulbBlink 2.4s ease-in-out infinite; }
+.garland .bulb.b1 { animation-delay: .8s; }
+.garland .bulb.b2 { animation-delay: 1.6s; }
+@keyframes bulbBlink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.fest-bokeh { position: absolute; inset: 0; }
+.fest-bokeh .bk { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(var(--bk), .75) 0%, rgba(var(--bk), .25) 45%, transparent 70%); animation: bkTw 5s ease-in-out infinite; }
+@keyframes bkTw { 0%, 100% { opacity: .25; transform: scale(.85); } 50% { opacity: .9; transform: scale(1.1); } }
+.fest-glow { position: absolute; left: -10%; right: -10%; top: 36%; height: 34%; background: radial-gradient(ellipse at 50% 70%, rgba(255, 216, 140, .55), rgba(255, 190, 150, .18) 45%, transparent 70%); }
+body.se-winter.t-night .fest-glow { opacity: .5; }
+body.se-winter.t-night .fest-bokeh { opacity: .8; }
+
+/* 겨울 낮: 맑은 파란 하늘 + 하얀 눈밭 */
+body.se-winter.t-day { --sky1: #3b8de0; --sky2: #79bdf1; --sky3: #d6eefc; --hill3: #dfeaf7; --hill2: #cadcf0; }
+body.se-winter.t-morning { --sky1: #78aee8; --sky2: #bcd9f4; --sky3: #fbe3d8; }
+body.se-winter.t-day .sun { opacity: 0; }
+body.se-winter:not(.t-night) .season-wash { background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 248, 235, .18)); mix-blend-mode: normal; }
+body.se-winter:not(.t-night) .ground { background: linear-gradient(180deg, #fbfdff 0%, #eef5fc 40%, #dfeaf6 100%) !important; }
+body.se-winter:not(.t-night) .ground::before { background: #ffffff; }
+body.se-winter:not(.t-night) .hill-3 { background: #e3edf8 !important; }
+body.se-winter:not(.t-night) .hill-2 { background: #cfdff1 !important; }
+body.se-winter:not(.t-night) .treeline .tree::before { filter: brightness(1.02) saturate(.8); }
+body.se-winter:not(.t-night) .flake { color: #fff; text-shadow: 0 0 4px rgba(120, 170, 230, .6); }
+
+/* 광장 옆 큰 축제 트리 */
+.xtree.xmega { width: 150px; height: 216px; margin: -216px 0 0 -75px; }
+body.se-winter .xtree.xmega { filter: drop-shadow(0 0 16px rgba(255, 214, 120, .75)); }
+.xm-lights { position: absolute; left: 18%; right: 18%; top: 18%; bottom: 14%; pointer-events: none;
+  background: radial-gradient(circle, #ffe27a 0 2.2px, transparent 3px) 0 0 / 22px 20px, radial-gradient(circle, #ff7a8a 0 2px, transparent 3px) 11px 10px / 26px 24px, radial-gradient(circle, #8fd8ff 0 2px, transparent 3px) 6px 4px / 30px 28px;
+  -webkit-mask: linear-gradient(to bottom right, transparent 49%, #000 50%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 49%, #000 50%) right / 50% 100% no-repeat;
+  mask: linear-gradient(to bottom right, transparent 49%, #000 50%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 49%, #000 50%) right / 50% 100% no-repeat;
+  animation: bulbBlink 1.6s ease-in-out infinite; }
+.xm-star { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font-size: 30px; color: #ffd84a; text-shadow: 0 0 10px #fff3b0, 0 0 22px rgba(255, 210, 90, .9); animation: twinkle 2.2s ease-in-out infinite; pointer-events: none; }
+.enter-btn { bottom: calc(var(--dockH, 110px) + 10px) !important; }
+.interact:not([hidden]) ~ .enter-btn { bottom: calc(var(--dockH, 110px) + 60px) !important; }
+/* 슬로건: 하늘 위에서도 또렷하게 */
+.slogan { display: table; padding: 5px 16px; border-radius: 999px; background: rgba(255, 255, 255, .72); box-shadow: 0 4px 14px rgba(40, 70, 120, .14); color: #3f6b3a !important; text-shadow: none !important; }
+.slogan::before, .slogan::after { content: none; }
+body.t-night .slogan { background: rgba(30, 40, 70, .6); color: #eef1fb !important; }

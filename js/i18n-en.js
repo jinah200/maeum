@@ -565,6 +565,22 @@
     "바람과 새소리에 가만히 귀 기울여요": "Quietly listen to the wind and birds", "파도가 밀려오고 물러가는 소리를 들어요": "Listen to the waves rolling in and out",
     "흘러가는 물결을 바라봐요": "Watch the water flow by", "따뜻한 불빛을 바라봐요": "Watch the warm firelight",
     "창밖 초록 나뭇잎이 흔들리는 걸 바라봐요": "Watch the green leaves sway outside the window", "파도에 맞춰 들이쉬고, 내쉬어요": "Breathe in and out with the waves",
+
+    /* ---------- v24 ---------- */
+    "🌿 마음쉼터 · 당신의 마음이 편안해지는 곳": "🌿 Heart Shelter · A place where your heart can rest",
+    "🧰 마음 쉼 도구": "🧰 Calm tools", "마음 쉼 도구": "Calm tools",
+    "🌌 하늘 올려다보기": "🌌 Look up at the sky", "☁️ 생각 구름": "☁️ Thought clouds", "🖐️ 지금 여기": "🖐️ Here & now",
+    "💛 친절 미션": "💛 Kindness mission", "🌲 숲 소리": "🌲 Forest sounds", "🌊 파도 소리": "🌊 Wave sounds", "🔬 연구 이야기": "🔬 The research",
+    "이 쉼터는 심리학 연구로 만들었어요": "This shelter is built on psychology research",
+    "코너마다 어떤 학자의 어떤 연구인지 볼 수 있어요 ›": "See which researcher and study each corner is based on ›",
+    "연구로 만든 마음쉼터": "A shelter built on research",
+    "마음쉼터의 코너들은 마음을 편안하게 하는 심리학 연구를 바탕으로 만들었어요. 누르면 그 코너로 가요.": "Each corner of Heart Shelter is based on psychology research about calming the mind. Tap one to go there.",
+    "연구 결과는 많은 사람의 평균이에요. 마음이 계속 힘들면 믿을 수 있는 어른·선생님·전문가와 이야기해요.": "Research shows averages across many people. If your heart keeps feeling heavy, talk to a trusted adult, teacher or counselor.",
+    "🌿 마음쉼터에 온 걸 환영해요": "🌿 Welcome to Heart Shelter",
+    "여기서는 서두르지 않아도 돼요. 숨을 한 번 천천히 쉬고, 마음이 가는 곳으로 걸어가 봐요.": "There's no need to hurry here. Take one slow breath, then walk wherever your heart wants to go.",
+    "🍃 숨 한 번 쉬고 시작": "🍃 Start with one breath",
+    "🎄 겨울 숲은 크리스마스 축제 중이에요. 시간을 밤으로 바꾸면 반짝이는 밤 축제도 볼 수 있어요.": "🎄 The winter forest is having a Christmas festival. Switch the time to night to see the sparkling night festival.",
+    "노을": "Sunset",
     /* ---------- 서버 안내 ---------- */
     "고칠 수 없는 글이에요.": "This post can't be edited.",
     "고칠 수 없는 링크예요.": "This link can't be edited.",
