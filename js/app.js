@@ -1895,7 +1895,14 @@
       sky.appendChild(st);
     }
     $('aweEnd').hidden = true; $('aweText').hidden = false;
+    $('aweConsts').textContent = ''; $('aweCap').textContent = ''; $('aweCap').classList.remove('show');
+    const mi = moonInfo(), mb = $('aweMoon');
+    mb.innerHTML = '<svg viewBox="0 0 100 100">' + moonSVG(mi.f, 44) + '</svg><span>' + L('오늘의 달 · ', 'Tonight’s moon · ') + mi.name + '</span>';
+    mb.hidden = mi.illum < 0.03;
     $('aweOverlay').hidden = false;
+    const cs = tonightConsts(), mo = new Date().getMonth() + 1;
+    aweTimers.push(setTimeout(() => { $('aweCap').textContent = '🔭 ' + L('지금(' + mo + '월) 한국 밤하늘에서 볼 수 있는 별자리가 하나씩 떠올라요. 별자리를 누르면 이야기가 나와요.', 'Constellations you can see in Korea’s night sky this month will appear one by one. Tap one to read its story.'); $('aweCap').classList.add('show'); }, 1200));
+    cs.forEach((c, i) => aweTimers.push(setTimeout(() => showConst(c, i), (i + 1) * AWE_STEP - 1500)));
     const prog = $('aweProg'); prog.style.transition = 'none'; prog.style.width = '0%'; void prog.offsetWidth;
     prog.style.transition = 'width ' + (AWE_LINES.length * AWE_STEP / 1000) + 's linear'; prog.style.width = '100%';
     Sound.chime(true, true);
@@ -1919,6 +1926,107 @@
     if (e.key === 'Escape') closeAwe();
     e.stopImmediatePropagation();
   }, true);
+
+
+  /* ===================== v26 · 오늘의 달 (한국 시각 기준 달 모양) ===================== */
+  const SYNODIC = 29.530588853, RAD = Math.PI / 180;
+  // 해와 달의 황경 차이(이각)로 달 모양을 계산해요 (오차 몇 시간 이내)
+  function moonInfo(at) {
+    const d = ((at || Date.now()) - Date.UTC(2000, 0, 1, 12)) / 864e5;
+    const g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d;
+    const sunLon = q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g);
+    const Lm = 218.316 + 13.176396 * d, M = (134.963 + 13.064993 * d) * RAD, Dm = (Lm - q) * RAD;
+    const moonLon = Lm + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * Dm - M) + 0.658 * Math.sin(2 * Dm) + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(g);
+    const f = (((moonLon - sunLon) % 360) + 360) % 360 / 360, age = f * SYNODIC, illum = (1 - Math.cos(2 * Math.PI * f)) / 2;
+    const names = [
+      [1.5, '삭 (달이 숨었어요)', 'New moon'], [6.4, '초승달', 'Waxing crescent'], [8.9, '상현달', 'First quarter'],
+      [13.8, '차오르는 달', 'Waxing gibbous'], [15.8, '보름달', 'Full moon'], [20.8, '기우는 달', 'Waning gibbous'],
+      [23.3, '하현달', 'Last quarter'], [28.0, '그믐달', 'Waning crescent'], [99, '삭 (달이 숨었어요)', 'New moon'],
+    ];
+    const nm = names.find((n) => age < n[0]);
+    return { age, f, illum, name: L(nm[1], nm[2]) };
+  }
+  // 북반구(한국)에서 보는 모양: 차오를 땐 오른쪽, 기울 땐 왼쪽이 밝아요
+  function moonSVG(f, R) {
+    const c = 50, rx = Math.abs(Math.cos(2 * Math.PI * f)) * R;
+    const top = c + ' ' + (c - R), bot = c + ' ' + (c + R);
+    let d;
+    if (f < 0.5) d = 'M' + top + ' A' + R + ' ' + R + ' 0 0 1 ' + bot + ' A' + rx.toFixed(2) + ' ' + R + ' 0 0 ' + (f < 0.25 ? 0 : 1) + ' ' + top;
+    else d = 'M' + top + ' A' + R + ' ' + R + ' 0 0 0 ' + bot + ' A' + rx.toFixed(2) + ' ' + R + ' 0 0 ' + (f > 0.75 ? 1 : 0) + ' ' + top;
+    return '<defs><radialGradient id="mg" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#f1e4bd"/></radialGradient></defs>' +
+      '<circle cx="50" cy="50" r="' + R + '" fill="rgba(200,210,235,.13)"/>' +
+      '<path d="' + d + '" fill="url(#mg)"/>' +
+      '<circle cx="40" cy="38" r="5" fill="rgba(190,175,140,.25)"/><circle cx="58" cy="60" r="7" fill="rgba(190,175,140,.2)"/><circle cx="62" cy="34" r="3.5" fill="rgba(190,175,140,.22)"/>';
+  }
+  function renderMoon() {
+    const m = moonInfo(), box = $('moon');
+    box.querySelector('svg').innerHTML = moonSVG(m.f, 44);
+    box.querySelector('.moon-name').textContent = '🌙 ' + m.name;
+    box.classList.toggle('hidden-moon', m.illum < 0.03);
+    $('moonGlow').style.setProperty('--mglow', (0.25 + 0.75 * m.illum).toFixed(2));
+    return m;
+  }
+  renderMoon();
+  setInterval(renderMoon, 10 * 60 * 1000);
+
+  /* ----- 하늘 올려다보기 별자리 (지금 달에 한국 밤하늘에서 보이는 것) ----- */
+  const CONSTS = [
+    { ko: '북두칠성', en: 'Big Dipper', m: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      s: [[0, 52, 2], [14, 44, 2], [26, 42, 2.2], [38, 46, 1.6], [42, 62, 2], [62, 60, 2.2], [60, 42, 2.4]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]],
+      fk: '국자 모양 일곱 별이에요. 국자 끝 두 별을 이어 다섯 배 가면 북극성이 있어요.', fe: 'Seven stars shaped like a ladle. Follow the two end stars to find the North Star.' },
+    { ko: '카시오페이아자리', en: 'Cassiopeia', m: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      s: [[0, 40, 2], [18, 62, 2.2], [36, 44, 2.4], [54, 60, 2], [72, 36, 2]], l: [[0, 1], [1, 2], [2, 3], [3, 4]],
+      fk: 'W 모양 별자리예요. 북두칠성 반대편에서 북극성을 찾는 길잡이가 돼요.', fe: 'A W-shaped constellation that also points the way to the North Star.' },
+    { ko: '오리온자리', en: 'Orion', m: [11, 12, 1, 2, 3],
+      s: [[12, 10, 3], [50, 14, 2.4], [24, 42, 2], [33, 40, 2], [42, 38, 2], [18, 74, 2], [54, 70, 3], [31, 0, 1.4]],
+      l: [[0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [0, 7], [1, 7]],
+      fk: '가운데 나란히 선 세 별이 사냥꾼의 허리띠예요. 겨울 밤하늘의 주인공이에요.', fe: 'The three stars in a row are the hunter’s belt. The star of the winter sky.' },
+    { ko: '쌍둥이자리', en: 'Gemini', m: [12, 1, 2, 3, 4],
+      s: [[12, 12, 2.6], [34, 14, 2.8], [10, 46, 1.8], [6, 78, 1.8], [34, 48, 1.8], [38, 80, 1.8]], l: [[0, 1], [0, 2], [2, 3], [1, 4], [4, 5]],
+      fk: '나란히 빛나는 두 별 카스토르와 폴룩스가 사이좋은 쌍둥이 형제예요.', fe: 'Two bright stars side by side, Castor and Pollux, are twin brothers.' },
+    { ko: '플레이아데스 (좀생이별)', en: 'Pleiades', m: [10, 11, 12, 1, 2],
+      s: [[14, 44, 2], [26, 36, 2.2], [36, 46, 1.8], [22, 54, 2], [34, 60, 1.6], [46, 52, 1.8], [28, 68, 1.5]], l: [],
+      fk: '작은 별들이 옹기종기 모인 별 무리예요. 우리 조상들은 ‘좀생이별’이라고 불렀어요.', fe: 'A tiny cluster of stars huddled together. Koreans long called it “Jomsaengi-byeol.”' },
+    { ko: '사자자리', en: 'Leo', m: [2, 3, 4, 5, 6],
+      s: [[10, 62, 2.8], [12, 42, 2], [20, 28, 2], [32, 22, 2], [38, 34, 1.6], [56, 46, 2], [80, 58, 2.4], [56, 64, 1.8]],
+      l: [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [5, 6], [6, 7], [7, 0]],
+      fk: '물음표를 뒤집은 모양이 사자의 머리예요. 봄밤에 잘 보여요.', fe: 'A backward question mark forms the lion’s head. Best seen on spring nights.' },
+    { ko: '전갈자리', en: 'Scorpius', m: [6, 7, 8, 9],
+      s: [[0, 10, 1.8], [8, 2, 1.8], [12, 16, 1.8], [22, 24, 3], [30, 34, 1.8], [36, 48, 1.8], [38, 62, 1.8], [44, 74, 1.8], [56, 80, 1.8], [66, 74, 2], [70, 64, 2]],
+      l: [[0, 2], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10]],
+      fk: '붉게 빛나는 별 안타레스가 전갈의 심장이에요.', fe: 'The red star Antares is the scorpion’s heart.' },
+    { ko: '여름철 대삼각형', en: 'Summer Triangle', m: [7, 8, 9, 10],
+      s: [[16, 10, 3], [70, 20, 2.6], [40, 78, 2.8]], l: [[0, 1], [1, 2], [2, 0]],
+      fk: '직녀성·견우성·데네브가 만드는 큰 삼각형이에요. 견우와 직녀 이야기의 별이에요.', fe: 'Vega, Altair and Deneb form a big triangle — the stars of the Korean Gyeonu and Jiknyeo legend.' },
+    { ko: '백조자리', en: 'Cygnus', m: [7, 8, 9, 10],
+      s: [[44, 0, 2.6], [44, 30, 2], [44, 56, 1.8], [44, 84, 2], [16, 22, 1.8], [72, 38, 1.8]], l: [[0, 1], [1, 2], [2, 3], [4, 1], [1, 5]],
+      fk: '십자 모양으로 은하수 위를 날아가는 백조예요.', fe: 'A swan flying across the Milky Way in the shape of a cross.' },
+  ];
+  const CONST_SLOTS = [[4, 7], [72, 9], [3, 36], [76, 38], [8, 64], [70, 64]];
+  const CONST_SLOTS_M = [[4, 9], [52, 13], [4, 66], [54, 64]];
+  function constSVG(c) {
+    let g = '';
+    c.l.forEach(([a, b], i) => { const A = c.s[a], B = c.s[b]; g += '<line class="cl" style="animation-delay:' + (0.15 * i).toFixed(2) + 's" x1="' + A[0] + '" y1="' + A[1] + '" x2="' + B[0] + '" y2="' + B[1] + '"/>'; });
+    c.s.forEach((p) => { g += '<circle class="cs" cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '"/>'; });
+    return '<svg viewBox="-8 -8 96 100">' + g + '</svg>';
+  }
+  function tonightConsts() {
+    const mo = new Date().getMonth() + 1;
+    const seen = CONSTS.filter((c) => c.m.includes(mo));
+    // 계절 별자리를 먼저, 늘 보이는 별자리는 뒤에
+    seen.sort((a, b) => a.m.length - b.m.length);
+    return seen.slice(0, compactUI() ? 4 : 5);
+  }
+  function showConst(c, i) {
+    const slots = compactUI() ? CONST_SLOTS_M : CONST_SLOTS, sl = slots[i % slots.length];
+    const box = el('div', 'awe-const', constSVG(c));
+    box.style.left = sl[0] + '%'; box.style.top = sl[1] + '%';
+    const nm = el('span', 'ac-name'); nm.textContent = L(c.ko, c.en); box.appendChild(nm);
+    const say = () => { $('aweCap').textContent = '✨ ' + L(c.ko, c.en) + ' — ' + L(c.fk, c.fe); $('aweCap').classList.add('show'); };
+    box.addEventListener('click', say);
+    $('aweConsts').appendChild(box);
+    say();
+  }
 
   /* ----- 🗃️ 걱정 상자 (걱정 시간 미루기 · 걱정 결과 확인) ----- */
   let worryWhen = 'eve';
@@ -4191,7 +4299,7 @@
     setInterval(() => { if (!document.hidden) refreshState(false); }, 20000);
 
     // 시험용 창(개발자가 확인할 때만 사용)
-    window.__ms = { openResearch, goTool, showWelcome, hideWelcome, setToolsOpen, RESEARCH, openAwe, closeAwe, openWorry, renderWorry, resolveWorry, worries, doKind, renderKindCards, runThink, me, others, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
+    window.__ms = { moonInfo, tonightConsts, openResearch, goTool, showWelcome, hideWelcome, setToolsOpen, RESEARCH, openAwe, closeAwe, openWorry, renderWorry, resolveWorry, worries, doKind, renderKindCards, runThink, me, others, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
   }
   start();
 })();

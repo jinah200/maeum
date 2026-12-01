@@ -581,6 +581,19 @@
     "🍃 숨 한 번 쉬고 시작": "🍃 Start with one breath",
     "🎄 겨울 숲은 크리스마스 축제 중이에요. 시간을 밤으로 바꾸면 반짝이는 밤 축제도 볼 수 있어요.": "🎄 The winter forest is having a Christmas festival. Switch the time to night to see the sparkling night festival.",
     "노을": "Sunset",
+
+    /* ---------- v25 ---------- */
+    "🤝 바른 말 · 고운 말을 쓰는 쉼터": "🤝 A place for kind, respectful words",
+    "🤝 바른 말 · 고운 말 약속": "🤝 Kind words promise",
+    "이곳은 초등학생이 함께 쓰는 공간이에요. 이름도 글도 언제나 바른 말, 고운 말로 써요.": "Elementary students share this space. Always use kind, respectful words — in your name and your posts.",
+    "🤝 초등학생이 함께 쓰는 곳이에요. 언제나": "🤝 Kids share this place. Always use",
+    "바른 말, 고운 말": "kind, respectful words",
+    "로 이야기해요.": ".",
+    "🤝 바른 말, 고운 말로 적어요. 내 말은 나에게 돌아와요.": "🤝 Write with kind, respectful words. My words come back to me.",
+
+    /* ---------- v26 ---------- */
+    "🌙 삭 (달이 숨었어요)": "🌙 New moon", "🌙 초승달": "🌙 Waxing crescent", "🌙 상현달": "🌙 First quarter", "🌙 차오르는 달": "🌙 Waxing gibbous",
+    "🌙 보름달": "🌙 Full moon", "🌙 기우는 달": "🌙 Waning gibbous", "🌙 하현달": "🌙 Last quarter", "🌙 그믐달": "🌙 Waning crescent",
     /* ---------- 서버 안내 ---------- */
     "고칠 수 없는 글이에요.": "This post can't be edited.",
     "고칠 수 없는 링크예요.": "This link can't be edited.",
@@ -982,7 +995,7 @@
   ];
 
   /* ---------- 문서 제목 · 공유 정보 ---------- */
-  document.title = 'Heart Shelter · A place where your heart can rest';
+  document.title = 'Heart Shelter (Online Maeum Shelter) · A place where your heart can rest';
   var setMeta = function (sel, v) { var m = document.querySelector(sel); if (m) m.setAttribute('content', v); };
   setMeta('meta[name="description"]', 'Heart Shelter — a calm forest where kids and teachers rest, breathe and share kind words.');
   setMeta('meta[property="og:title"]', 'Heart Shelter · A place where your heart can rest');
