@@ -98,7 +98,7 @@
     mood: { name: '마음 날씨 남기기', ico: '🪷', each: 2, max: 2 },
     rain: { name: '빗소리 쉼 끝까지', ico: '☔', each: 2, max: 6 },
     stair: { name: '명언 계단 10칸', ico: '🪜', each: 1, max: 22 },
-    stairDone: { name: '108계단 완주', ico: '🎉', each: 10, max: 10 },
+    stairDone: { name: '108계단 지나기', ico: '🎉', each: 10, max: 10 },
     pet: { name: '동물 쓰다듬기', ico: '🐑', each: 1, max: 5 },
     bell: { name: '소원 종 울리기', ico: '🔔', each: 1, max: 3 },
     present: { name: '숲 선물 열기', ico: '🎁', each: 1, max: 3 },
@@ -413,7 +413,7 @@
 
   /* ===================== 숲지기 새싹 ===================== */
   const npc = { x: 470, d: 0.06, el: null, line: 0, k: 'npc' };
-  const NPC_LINES = ['어서 와요. 천천히 둘러봐요 🌱', '가까이 와서 하이파이브 해요!', '마음 동전은 가게랑 꽃밭에서 써요.', '명언 계단 끝에는 무엇이 있을까요?', '마음이 무거우면 등불터에 내려놓고 가요.'];
+  const NPC_LINES = ['어서 와요. 천천히 둘러봐요 🌱', '가까이 와서 하이파이브 해요!', '마음 동전은 가게랑 꽃밭에서 써요.', '명언 계단은 끝없이 이어져요. 어디까지 오를까요?', '마음이 무거우면 등불터에 내려놓고 가요.'];
   function spawnNpc() {
     const e = el('div', 'person npc', '<div class="p-label">🌱 숲지기 새싹</div>' + A.SPROUT);
     peopleEl.appendChild(e);
@@ -721,105 +721,154 @@
     };
   })();
 
-  /* ===================== 배경음악 (클래식·캐럴) ===================== */
+  /* ===================== 배경음악 (잔잔한 클래식 피아노) ===================== */
+  // 저작권이 끝난 클래식 곡을 부드러운 피아노 음색으로 직접 연주해요 (녹음 파일 없음)
   const Music = (function () {
-    // 전자음 대신 '부드러운 종·오르골 + 잔잔한 울림(리버브)'로 숲에 어울리게 들려줘요.
-    const F = { 'C3': 130.81, 'D3': 146.83, 'E3': 164.81, 'F3': 174.61, 'G3': 196.00, 'A3': 220.00, 'B3': 246.94, 'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46, 'G5': 783.99, 'A5': 880.00, 'G2': 98.00, 'D2': 73.42, 'C2': 65.41, '-': 0 };
-    const CAROLS = {
-      jingle: { name: '징글벨', bpm: 128, mel: [['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['E4', 1], ['E4', 2], ['E4', 1], ['G4', 1], ['C4', 1.5], ['D4', .5], ['E4', 4], ['F4', 1], ['F4', 1], ['F4', 1.5], ['F4', .5], ['F4', 1], ['E4', 1], ['E4', 1], ['E4', .5], ['E4', .5], ['E4', 1], ['D4', 1], ['D4', 1], ['E4', 1], ['D4', 2], ['G4', 2]] },
-      silent: { name: '고요한 밤', bpm: 92, mel: [['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['G4', 1.5], ['A4', .5], ['G4', 1], ['E4', 3], ['D5', 2], ['D5', 1], ['B4', 3], ['C5', 2], ['C5', 1], ['G4', 3]] },
-      joy: { name: '기쁘다 구주 오셨네', bpm: 112, mel: [['C5', 1.5], ['B4', .5], ['A4', 1], ['G4', 1.5], ['F4', .5], ['E4', 2], ['E4', 1], ['E4', 1], ['F4', 1], ['F4', 1], ['G4', 2], ['G4', .75], ['F4', .25], ['E4', 1], ['E4', .75], ['D4', .25], ['C4', 2]] },
-      wish: { name: '우리 모두 메리 크리스마스', bpm: 124, mel: [['G4', 1], ['C5', 1], ['C5', .5], ['D5', .5], ['C5', .5], ['B4', .5], ['A4', 1], ['A4', 1], ['D5', 1], ['D5', .5], ['E5', .5], ['D5', .5], ['C5', .5], ['B4', 1], ['G4', 1], ['E5', 1], ['E5', .5], ['F5', .5], ['E5', .5], ['D5', .5], ['C5', 1], ['A4', 1], ['G4', .5], ['G4', .5], ['A4', 1], ['D5', 1], ['B4', 1], ['C5', 2]] },
-      deck: { name: '데크 더 홀', bpm: 118, mel: [['G5', 1], ['F5', .5], ['E5', .5], ['D5', 1], ['C5', 1], ['D5', .5], ['E5', .5], ['F5', .5], ['D5', .5], ['E5', .5], ['D5', .5], ['C5', .5], ['B4', .5], ['C5', 2], ['D5', 1], ['E5', .5], ['F5', .5], ['E5', .5], ['D5', .5], ['C5', 1], ['B4', 1], ['C5', 2]] },
+    const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+    const hz = (n) => { const m = /^([A-G][#b]?)(\d)$/.exec(n); if (!m) return 0; const midi = (+m[2] + 1) * 12 + NOTE[m[1]]; return 440 * Math.pow(2, (midi - 69) / 12); };
+    // 곡 = 박자표(bpm) + 음표 목록 [시작 박, 음, 울림(박), 세기]
+    function bach() {
+      const bars = [
+        ['C4', 'E4', 'G4', 'C5', 'E5'], ['C4', 'D4', 'A4', 'D5', 'F5'], ['B3', 'D4', 'G4', 'D5', 'F5'], ['C4', 'E4', 'G4', 'C5', 'E5'],
+        ['C4', 'E4', 'A4', 'E5', 'A5'], ['C4', 'D4', 'F#4', 'A4', 'D5'], ['B3', 'D4', 'G4', 'D5', 'G5'], ['B3', 'C4', 'E4', 'G4', 'C5'],
+        ['A3', 'C4', 'E4', 'G4', 'C5'], ['D3', 'A3', 'D4', 'F#4', 'C5'], ['G3', 'B3', 'D4', 'G4', 'B4'], ['G3', 'Bb3', 'E4', 'G4', 'C#5'],
+        ['F3', 'A3', 'D4', 'A4', 'D5'], ['F3', 'Ab3', 'D4', 'F4', 'B4'], ['E3', 'G3', 'C4', 'G4', 'C5'], ['E3', 'F3', 'A3', 'C4', 'F4'],
+        ['D3', 'F3', 'A3', 'C4', 'F4'], ['G2', 'D3', 'G3', 'B3', 'F4'], ['C3', 'E3', 'G3', 'C4', 'E4'],
+      ];
+      const ev = [];
+      bars.forEach((n, bi) => {
+        for (let h = 0; h < 2; h++) {
+          const t = bi * 4 + h * 2;
+          ev.push([t, n[0], 2.2, 0.5], [t + 0.25, n[1], 1.9, 0.36]);
+          [2, 3, 4, 2, 3, 4].forEach((k, j) => ev.push([t + 0.5 + j * 0.25, n[k], 0.9, 0.28]));
+        }
+      });
+      const end = bars.length * 4;
+      ['C3', 'G3', 'C4', 'E4', 'G4', 'C5'].forEach((n, i) => ev.push([end + i * 0.12, n, 5, 0.32]));
+      return { bpm: 64, len: end + 7, ev };
+    }
+    function satie() {
+      const ev = [], bar = (i) => i * 3;
+      const lh = (i) => (i % 2 === 0 ? [['G2'], ['B3', 'D4', 'F#4']] : [['D2'], ['A3', 'C#4', 'F#4']]);
+      const total = 24;
+      for (let i = 0; i < total; i++) {
+        const [b, ch] = lh(i), t = bar(i);
+        ev.push([t, b[0], 3.4, 0.4]);
+        ch.forEach((n, k) => ev.push([t + 1 + k * 0.02, n, 2.3, 0.2]));
+      }
+      const phrase = [[1, 'F#5', 1], [2, 'A5', 1], [3, 'G5', 1], [4, 'F#5', 1], [5, 'C#5', 1], [6, 'B4', 1], [7, 'C#5', 1], [8, 'D5', 1], [9, 'A4', 3], [12, 'F#4', 6]];
+      [4, 14].forEach((startBar) => phrase.forEach(([b, n, d]) => ev.push([bar(startBar) + b, n, d + 0.8, 0.34])));
+      return { bpm: 66, len: bar(total) + 2, ev };
+    }
+    function canon() {
+      const chords = [['D3', 'D4', 'F#4', 'A4'], ['A2', 'C#4', 'E4', 'A4'], ['B2', 'D4', 'F#4', 'B4'], ['F#2', 'C#4', 'F#4', 'A4'],
+        ['G2', 'D4', 'G4', 'B4'], ['D2', 'D4', 'F#4', 'A4'], ['G2', 'D4', 'G4', 'B4'], ['A2', 'C#4', 'E4', 'A4']];
+      const lines = [null, ['F#5', 'E5', 'D5', 'C#5', 'B4', 'A4', 'B4', 'C#5'], ['D5', 'C#5', 'B4', 'A4', 'G4', 'F#4', 'G4', 'E4']];
+      const plan = [[0], [1], [2], [1, 2], [1]];
+      const ev = [];
+      plan.forEach((ls, ci) => {
+        chords.forEach((c, k) => {
+          const t = ci * 16 + k * 2;
+          ev.push([t, c[0], 2.4, 0.42]);
+          [1, 2, 3].forEach((j, q) => ev.push([t + 0.5 + q * 0.5, c[j], 1.3, 0.22]));
+          ls.forEach((li) => { if (lines[li]) ev.push([t, lines[li][k], 2.5, li === 1 ? 0.34 : 0.28]); });
+        });
+      });
+      return { bpm: 56, len: plan.length * 16 + 2, ev };
+    }
+    function brahms() {
+      const mel = [
+        ['E4', .5], ['E4', .5], ['G4', 2], ['E4', .5], ['E4', .5], ['G4', 2], ['E4', .5], ['G4', .5], ['C5', 1], ['B4', 1.5], ['A4', .5],
+        ['A4', 1], ['G4', 1], ['D4', .5], ['E4', .5], ['F4', 1], ['D4', 1], ['D4', .5], ['E4', .5], ['F4', 2], ['D4', .5], ['F4', .5],
+        ['B4', .5], ['A4', .5], ['G4', 1], ['B4', 1], ['C5', 2], ['C4', .5], ['C4', .5], ['C5', 2], ['A4', .5], ['F4', .5], ['G4', 2], ['E4', .5], ['C4', .5],
+        ['F4', 1], ['G4', 1], ['A4', 1], ['G4', 2], ['C4', .5], ['C4', .5], ['C5', 2], ['A4', .5], ['F4', .5], ['G4', 2], ['E4', .5], ['C4', .5],
+        ['F4', 1], ['E4', 1], ['D4', 1], ['C4', 3],
+      ];
+      const ev = []; let t = 0;
+      mel.forEach(([n, d]) => { ev.push([t, n, d + 0.6, 0.34]); t += d; });
+      const harm = ['C', 'C', 'F', 'G', 'G', 'G', 'G', 'C', 'F', 'C', 'F', 'C', 'F', 'C', 'G', 'C'];
+      const H = { C: ['C3', 'E3', 'G3'], F: ['F2', 'A3', 'C4'], G: ['G2', 'B3', 'D4'] };
+      harm.forEach((h, i) => {
+        const b0 = 1 + i * 3, c = H[h];
+        ev.push([b0, c[0], 3.2, 0.3]);
+        [1, 2].forEach((q) => { ev.push([b0 + q, c[1], 1, 0.13]); ev.push([b0 + q, c[2], 1, 0.13]); });
+      });
+      return { bpm: 76, len: t + 3, ev };
+    }
+    const TRACKS = {
+      bach: { name: L('바흐 · 평균율 전주곡 C장조', 'Bach · Prelude in C major'), sub: L('맑게 흐르는 피아노', 'Flowing, clear piano'), ico: '🎹', make: bach },
+      satie: { name: L('사티 · 짐노페디 1번', 'Satie · Gymnopédie No. 1'), sub: L('느리고 고요하게', 'Slow and still'), ico: '🌙', make: satie },
+      canon: { name: L('파헬벨 · 캐논', 'Pachelbel · Canon in D'), sub: L('따뜻하게 이어지는 화음', 'Warm, flowing harmony'), ico: '🌿', make: canon },
+      brahms: { name: L('브람스 · 자장가', 'Brahms · Lullaby'), sub: L('포근한 자장가', 'A cozy lullaby'), ico: '🧸', make: brahms },
     };
-    // 잔잔한 숲 분위기 음악(멜로디 없이 패드 화음 + 가끔 맑은 종)
-    const SCAPES = {
-      bowl: { name: '숲속 명상', chord: ['G2', 'D3', 'G3', 'B3'], bells: ['G4', 'B4', 'D5', 'G5'], every: [5, 9], wave: 'sine' },
-      sunlight: { name: '따뜻한 햇살', chord: ['C3', 'G3', 'C4', 'E4'], bells: ['G4', 'C5', 'E5', 'G5'], every: [4, 7], wave: 'triangle' },
-      chime: { name: '바람 풍경 소리', chord: ['D3', 'A3', 'D4'], bells: ['A4', 'D5', 'E5', 'G5', 'A5'], every: [2.5, 5], wave: 'sine' },
-    };
-    const TRACKS = {};
-    Object.keys(CAROLS).forEach((k) => { TRACKS[k] = Object.assign({ kind: 'carol' }, CAROLS[k]); });
-    Object.keys(SCAPES).forEach((k) => { TRACKS[k] = Object.assign({ kind: 'scape' }, SCAPES[k]); });
 
-    let ctx, master, wet, verb, on = '', timer = null, nodes = [];
+    let ctx, master, verb, wet, on = '', timer = null, piece = null, startAt = 0, idx = 0, loopN = 0;
     function makeVerb() {
-      // 간단한 임펄스 리버브로 전자음 느낌을 덜어 줘요
-      const len = Math.floor(2.6 * ctx.sampleRate), buf = ctx.createBuffer(2, len, ctx.sampleRate);
-      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      const len = Math.floor(3.2 * ctx.sampleRate), buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
       const c = ctx.createConvolver(); c.buffer = buf; return c;
     }
     function ensure() {
       if (ctx) return;
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       ctx = new AC();
-      master = ctx.createGain(); master.gain.value = 0.0; master.connect(ctx.destination);
-      verb = makeVerb(); wet = ctx.createGain(); wet.gain.value = 0.9; verb.connect(wet); wet.connect(master);
+      master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      verb = makeVerb(); wet = ctx.createGain(); wet.gain.value = 0.32; verb.connect(wet); wet.connect(master);
     }
-    function dest() { return { dry: master, send: verb }; }
-    // 오르골/종 같은 음색: 기음 + 옥타브(여린) 사인, 부드러운 감쇠, 울림 추가
-    function bellNote(freq, start, dur, vol, wave) {
-      if (!freq) return;
-      [[1, vol, wave || 'sine'], [2, vol * 0.3, 'sine']].forEach(([m, v, w]) => {
+    // 부드러운 피아노: 기음 + 배음(조금씩 늘어난 음정), 빠른 타건, 자연스러운 감쇠, 따뜻한 필터
+    function piano(f, t, hold, vel) {
+      if (!f) return;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(5200, 700 + f * 3.2); lp.Q.value = 0.2;
+      const out = ctx.createGain(); out.gain.value = 1;
+      lp.connect(out); out.connect(master); out.connect(verb);
+      const life = Math.max(1.2, Math.min(5.5, 6.2 - Math.log2(f / 110) * 1.25));
+      const endT = t + Math.min(hold, life) + 0.45;
+      [[1, 1], [2, 0.38], [3, 0.14], [4, 0.06]].forEach(([m, a]) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = w; o.frequency.value = freq * m;
-        g.gain.setValueAtTime(0.0001, start);
-        g.gain.linearRampToValueAtTime(v, start + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0007, start + dur);
-        o.connect(g); g.connect(master); g.connect(verb);
-        o.start(start); o.stop(start + dur + 0.05);
+        o.type = 'sine'; o.frequency.value = f * m * (1 + 0.0004 * m * m);
+        const pk = vel * a * 0.22, dec = life / (0.7 + 0.5 * m);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(pk, t + 0.007);
+        g.gain.exponentialRampToValueAtTime(pk * 0.35, t + 0.25);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0001, pk * 0.02), t + 0.25 + dec);
+        g.gain.setTargetAtTime(0.0001, Math.min(endT - 0.4, t + 0.25 + dec), 0.12);
+        o.connect(g); g.connect(lp); o.start(t); o.stop(endT + 0.3);
       });
     }
-    function pad(freqs, gain) {
-      // 숨 쉬듯 천천히 커졌다 작아지는 화음
-      freqs.forEach((f, i) => {
-        const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = f * (1 + (i % 2 ? 0.003 : -0.002));
-        g.gain.value = gain / freqs.length;
-        lfo.type = 'sine'; lfo.frequency.value = 0.05 + i * 0.012; lg.gain.value = g.gain.value * 0.6;
-        lfo.connect(lg); lg.connect(g.gain);
-        o.connect(g); g.connect(master); g.connect(verb);
-        o.start(); lfo.start(); nodes.push(o, lfo);
-      });
-    }
-    function playCarol(tr) {
-      const beat = 60 / tr.bpm, total = tr.mel.reduce((a, m) => a + m[1], 0);
-      function bar() {
-        let t = ctx.currentTime + 0.1;
-        tr.mel.forEach((m) => { bellNote(m[0] === '-' ? 0 : F[m[0]], t, Math.min(m[1] * beat * 1.4, 2.4), 0.13, 'triangle'); t += m[1] * beat; });
-        timer = setTimeout(bar, total * beat * 1000 + 900);
+    function tick() {
+      if (!piece) return;
+      const spb = 60 / piece.bpm, horizon = ctx.currentTime + 1.4;
+      while (idx < piece.ev.length) {
+        const e = piece.ev[idx], at = startAt + e[0] * spb + (Math.random() - 0.5) * 0.012;
+        if (at > horizon) break;
+        if (at > ctx.currentTime - 0.05) piano(hz(e[1]), Math.max(at, ctx.currentTime + 0.01), e[2] * spb, e[3] * (0.94 + Math.random() * 0.12));
+        idx++;
       }
-      bar();
-    }
-    function playScape(tr) {
-      pad(tr.chord.map((n) => F[n]), 0.12);
-      function ring() {
-        const n = tr.bells[Math.floor(Math.random() * tr.bells.length)];
-        bellNote(F[n], ctx.currentTime + 0.05, 2.6, 0.08, tr.wave);
-        if (Math.random() < 0.3) bellNote(F[tr.bells[Math.floor(Math.random() * tr.bells.length)]], ctx.currentTime + 0.3, 2.2, 0.05, tr.wave);
-        const gap = tr.every[0] + Math.random() * (tr.every[1] - tr.every[0]);
-        timer = setTimeout(ring, gap * 1000);
+      if (idx >= piece.ev.length && ctx.currentTime > startAt + piece.len * spb) {
+        // 한 번 끝나면 숨 한 번 쉬고 처음부터
+        loopN++; startAt = ctx.currentTime + 1.6; idx = 0;
       }
-      timer = setTimeout(ring, 600);
+      timer = setTimeout(tick, 350);
     }
     function play(key) {
+      if (!TRACKS[key]) key = 'off';
       if (key === on) return on;
       stop(true);
-      if (!key || key === 'off') { on = ''; return ''; }
+      if (key === 'off') { on = ''; return ''; }
       ensure(); if (!ctx) return '';
       if (ctx.state === 'suspended') ctx.resume();
       on = key;
+      piece = TRACKS[key].make(); piece.ev.sort((x, y) => x[0] - y[0]);
+      idx = 0; loopN = 0; startAt = ctx.currentTime + 0.3;
       master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(0.0001, ctx.currentTime);
-      master.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 1.4);
-      const tr = TRACKS[key];
-      if (tr.kind === 'scape') playScape(tr); else playCarol(tr);
+      master.gain.linearRampToValueAtTime(0.62, ctx.currentTime + 1.6);
+      tick();
       return on;
     }
     function stop(silent) {
-      clearTimeout(timer); timer = null;
-      nodes.forEach((n) => { try { n.stop(); } catch (e) { /* */ } }); nodes = [];
-      if (ctx && master && !silent) master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
+      clearTimeout(timer); timer = null; piece = null;
+      if (ctx && master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.0001, ctx.currentTime, silent ? 0.05 : 0.25); }
       if (!silent) on = '';
     }
     return { play, stop, TRACKS, current: () => on };
@@ -1010,15 +1059,22 @@
   function renderGardenBed() {
     const bed = $('gardenBed'), g = zoneById('garden');
     bed.textContent = '';
-    // 꽃밭이 넓어졌어요 — 최근 꽃을 넓은 땅에 흩뿌려요
-    state.flowers.slice(-140).forEach((f, i) => {
+    // 모두가 심은 꽃이 숲에 그대로 피어요 — 누구나 지나가며 볼 수 있어요
+    const W0 = 600 * lmScale, D0 = 64 * lmScale;
+    state.flowers.slice(-180).forEach((f, i) => {
       const e = el('div', 'gflower', A.flower(f.f));
-      e.style.left = (g.x - 190 * lmScale + f.x / 100 * 380 * lmScale).toFixed(0) + 'px';
-      e.style.top = (bandTop + 8 - (1 - f.y / 100) * 30 * lmScale).toFixed(0) + 'px';
+      e.style.left = (g.x - W0 / 2 + f.x / 100 * W0).toFixed(0) + 'px';
+      e.style.top = (bandTop + 14 * lmScale - (1 - f.y / 100) * D0).toFixed(0) + 'px';
       e.style.zIndex = String(3 + Math.round(f.y / 10));
       e.style.animationDelay = (-(i % 7) * 0.5) + 's, 0s';
       bed.appendChild(e);
     });
+    const sign = el('button', 'bed-sign');
+    sign.type = 'button';
+    sign.innerHTML = '<b>🌷 ' + esc(L('모두의 꽃밭', 'Everyone’s flowerbed')) + '</b><small>' + esc(L('함께 심은 꽃 ' + state.flowers.length + '송이 · 눌러서 보기', state.flowers.length + ' flowers · tap to see')) + '</small>';
+    sign.style.left = (g.x - W0 / 2 - 20 * lmScale).toFixed(0) + 'px';
+    sign.style.top = (bandTop - 22 * lmScale).toFixed(0) + 'px';
+    bed.appendChild(sign);
   }
 
   /* ===================== 산타 ===================== */
@@ -1231,8 +1287,9 @@
     if (modalOpen()) return;
     if (e.target.closest('.lm-prompt')) return;
     if (e.target.closest('.npc')) { npcTalk(); return; }
-    const resEl = e.target.closest('.resident');
+    const resEl = e.target.closest('.resident, .human-npc');
     if (resEl) { const r = RESIDENTS.find((x) => x.el === resEl); if (r) openCounsel(r); return; }
+    if (e.target.closest('#gardenBed .bed-sign, #gardenBed .gflower')) { openGarden('shared'); return; }
     const lm = e.target.closest('.landmark');
     if (lm) { goTo(lm.dataset.zone, true); return; }
     if (e.clientY < bandTop - 70 * zoom) return;
@@ -1303,7 +1360,7 @@
     placeAt(me.el, me.x, me.d);
     updatePet(me, me.facing, dt, now);
     if (npc.el) placeAt(npc.el, npc.x, npc.d, 0.95);
-    RESIDENTS.forEach((r) => { if (r.el) placeAt(r.el, r.x, r.d, 0.98); });
+    updateResidents(dt);
     if (me.e && Date.now() > me.emoUntil) { me.e = 0; me.hf = ''; }
   }
   function updateCamera(dt) {
@@ -1336,6 +1393,8 @@
     // 가까운 마을 친구(상담)
     let nr = null;
     if (!open && !nz) { let rb = 1e9; RESIDENTS.forEach((r) => { const dx = Math.abs(r.x - me.x); if (dx < NEAR * 0.8 && dx < rb) { rb = dx; nr = r; } }); }
+    // 선물 상자와 마을 친구가 함께 가까우면 더 가까운 쪽만 보여요
+    if (nr && ng) { if (Math.abs(ng.x - me.x) < Math.abs(nr.x - me.x)) nr = null; else { ng = null; nearGift = null; } }
     nearRes = nr;
     // 가까운 사람(또는 숲지기)
     let best = null, bd = 1e9;
@@ -1359,7 +1418,7 @@
     // 들어가기 버튼: 쉼터 근처 + 모달 없음 + 인사 바가 안 떠 있을 때만 (버튼 겹침 방지)
     $('enterBtn').hidden = !(nearZone && !open && $('interact').hidden);
     $('talkBtn').hidden = !(nearRes && !nearZone && !open && $('interact').hidden);
-    if (nearRes && !$('talkBtn').hidden) $('talkBtnName').textContent = nearRes.name + '와 이야기';
+    if (nearRes && !$('talkBtn').hidden) $('talkBtnName').textContent = '💬 ' + nearRes.name + L('와 이야기', '');
     $('giftBtn').hidden = !(nearGift && !nearZone && !nearRes && !open && $('interact').hidden);
   }
 
@@ -1395,98 +1454,317 @@
 
   /* ===================== 마을 친구들 (상담) ===================== */
   // 마을에 원래 사는 친구들. 다가가면 마음을 이야기하고 위로받을 수 있어요.
+  /* ===================== 마을 친구들 (사람 · 동물) + 이야기 나누기 ===================== */
+  // 사람 친구는 천천히 오가며 지내고, 동물 친구는 제자리에서 기다려요. 모두 💬 표시로 말을 걸 수 있어요.
   const RESIDENTS = [
-    { id: 'owl', x: 980, d: 0.08, emoji: '🦉', name: '부엉이 다독', color: '#c7b089',
-      hi: '후—. 어서 와요. 여기 앉아 잠깐 쉬었다 가요. 지금 마음이 어떤가요?',
-      more: ['괜찮아요, 천천히 말해도 돼요. 내가 여기 있을게요.', '마음은 날씨 같아서, 흐린 날도 지나가요.', '오늘 하루, 애쓴 나를 먼저 칭찬해 줘요.'] },
-    { id: 'bear', x: 3900, d: 0.12, emoji: '🐻', name: '곰 포근', color: '#d6a877',
-      hi: '왔구나. 오늘 하루 어땠어요? 무슨 마음이든 포근하게 들어줄게요.',
-      more: ['그랬구나… 많이 애썼겠다.', '힘들 땐 기대도 돼요. 그러라고 내가 있는걸요.', '깊게 숨 한 번 쉬고, 우리 천천히 가요.'] },
-    { id: 'rabbit', x: 5020, d: 0.1, emoji: '🐰', name: '토끼 깡총', color: '#eac2d2',
-      hi: '안녕! 무슨 일이 있었어요? 내가 귀 쫑긋 세우고 들어줄게요!',
-      more: ['음— 그런 마음이 들 수 있어요. 당연해요.', '작은 한 걸음도 멋진 용기예요!', '우리 같이 하면 조금 덜 무섭지 않을까요?'] },
+    { id: 'haram', human: true, x: 600, d: 0.12, range: [520, 690], speed: 20, emoji: '🧭', color: '#9fd28f',
+      name: L('하람', 'Haram'), role: L('숲 안내원', 'Forest guide'),
+      look: { s: 1, h: 1, hs: 0, o: 2, ot: 1, worn: [8] },
+      hi: L('안녕하세요! 숲 안내원 하람이에요. 어디로 갈지 고민되면 언제든 물어봐요. 오늘 기분은 어때요?', 'Hi! I’m Haram, the forest guide. Ask me anytime if you’re not sure where to go. How are you feeling today?'),
+      who: L('나는 하람이에요. 숲길을 돌보고 길을 알려 주는 숲 안내원이에요.', 'I’m Haram. I look after the trails and help people find their way.'),
+      doing: L('숲길에 떨어진 나뭇가지를 치우고 있었어요. 가 보고 싶은 곳 있어요?', 'I was clearing fallen branches from the path. Is there somewhere you’d like to go?'),
+      greet: [L('안녕! 💬 눌러서 이야기해요', 'Hi! 💬 Tap to talk'), L('어디 갈지 고민되면 나한테 물어봐요!', 'Not sure where to go? Ask me!')], pre: ['', ''] },
+    { id: 'owl', x: 980, d: 0.08, emoji: '🦉', color: '#c7b089', name: L('부엉이 다독', 'Owl Hoot'), role: L('마음 들어 주는 친구', 'A good listener'),
+      hi: L('후—. 어서 와요. 여기 앉아 잠깐 쉬었다 가요. 지금 마음이 어떤가요?', 'Hoo—. Welcome. Sit here and rest a moment. How are you feeling right now?'),
+      who: L('나는 부엉이 다독이에요. 밤마다 친구들 마음 이야기를 조용히 들어 줘요.', 'I’m Owl Hoot. Every night I quietly listen to friends’ feelings.'),
+      doing: L('나뭇가지에 앉아 숲 소리를 듣고 있었어요. 후—', 'I was sitting on a branch, listening to the forest. Hoo—'),
+      greet: [L('후— 💬 이야기 들어 줄게요', 'Hoo— 💬 I’m listening'), L('마음이 무거우면 쉬었다 가요', 'Rest here if your heart feels heavy')], pre: [L('후— ', 'Hoo— '), ''] },
+    { id: 'yunseul', human: true, x: 1110, d: 0.14, range: [1060, 1180], speed: 14, emoji: '📖', color: '#c7aeea',
+      name: L('윤슬', 'Yunseul'), role: L('이야기 선생님', 'Storyteller'),
+      look: { s: 0, h: 0, hs: 2, o: 4, ot: 2, worn: [4] },
+      hi: L('어서 와요. 오늘은 어떤 이야기가 듣고 싶어요? 동시를 들려줄 수도 있어요. 지금 마음은 어때요?', 'Welcome. What story would you like today? I can read you a poem too. How are you feeling?'),
+      who: L('나는 윤슬이에요. 마음 글밭 옆에서 동시와 이야기를 읽어 주는 이야기 선생님이에요.', 'I’m Yunseul. I read poems and stories next to the Reading Nook.'),
+      doing: L('좋아하는 동시를 다시 읽고 있었어요. 하나 들려줄까요? "동시 들려줘"라고 말해 봐요.', 'I was rereading a favorite poem. Want to hear one? Just say “read me a poem.”'),
+      greet: [L('동시 한 편 들어 볼래요? 💬', 'Want to hear a poem? 💬'), L('어서 와요, 이야기 나눠요', 'Welcome — let’s talk')], pre: ['', ''] },
+    { id: 'daon', human: true, x: 3700, d: 0.16, range: [3620, 3800], speed: 16, emoji: '🌷', color: '#f6b67f',
+      name: L('다온', 'Daon'), role: L('정원사', 'Gardener'),
+      look: { s: 2, h: 2, hs: 4, o: 5, ot: 3, worn: [3] },
+      hi: L('반가워요! 꽃밭에 물 주는 중이었어요. 오늘 좋았던 일 하나 들려줄래요?', 'Hello! I was watering the flowers. Will you tell me one good thing from today?'),
+      who: L('나는 다온이에요. 모두가 함께 가꾸는 마음 꽃밭의 정원사예요.', 'I’m Daon, the gardener of the Heart Garden we all grow together.'),
+      doing: L('꽃밭에 물을 주고 있었어요. 친구들이 심은 꽃이 벌써 이만큼 자랐어요!', 'I was watering the flowers. Look how much everyone’s flowers have grown!'),
+      greet: [L('오늘 좋았던 일 있어요? 💬', 'Any good thing today? 💬'), L('꽃밭 구경하고 가요!', 'Come see the garden!')], pre: ['', ''] },
+    { id: 'bear', x: 3900, d: 0.12, emoji: '🐻', color: '#d6a877', name: L('곰 포근', 'Bear Snug'), role: L('포근하게 안아 주는 친구', 'A cozy hugger'),
+      hi: L('왔구나. 오늘 하루 어땠어요? 무슨 마음이든 포근하게 들어줄게요.', 'You’re here. How was your day? Whatever you feel, I’ll listen gently.'),
+      who: L('나는 곰 포근이에요. 꼭 안아 주듯 포근하게 이야기를 들어 줘요.', 'I’m Bear Snug. I listen as warmly as a hug.'),
+      doing: L('꿀차를 마시며 쉬고 있었어요. 같이 쉬어 갈래요?', 'I was resting with some honey tea. Want to rest with me?'),
+      greet: [L('포근하게 들어 줄게요 💬', 'I’ll listen warmly 💬'), L('오늘 하루 어땠어요?', 'How was your day?')], pre: [L('음… ', 'Hmm… '), ''] },
+    { id: 'haesol', human: true, x: 4440, d: 0.1, range: [4400, 4490], speed: 8, emoji: '🍵', color: '#e8d9c4',
+      name: L('해솔 할머니', 'Grandma Haesol'), role: L('차 끓이는 할머니', 'Tea grandma'),
+      look: { s: 1, h: 0, hcol: '#d8d3cd', hs: 5, o: 7, ot: 2, worn: [5] },
+      hi: L('아이고, 왔어요? 따뜻한 보리차 한 잔 하고 쉬었다 가요. 오늘은 어땠어요?', 'Oh my, you’re here! Have a cup of warm barley tea and rest a while. How was today?'),
+      who: L('나는 해솔 할머니예요. 빗소리 정자 옆에서 차를 끓이며 친구들 이야기를 들어요.', 'I’m Grandma Haesol. I make tea by the Rain Pavilion and listen to everyone’s stories.'),
+      doing: L('보리차를 끓이고 있었어요. 김이 모락모락 나는 걸 보면 마음이 편안해져요.', 'I was making barley tea. Watching the steam rise makes my heart feel calm.'),
+      greet: [L('차 한 잔 하고 가요 💬', 'Have some tea 💬'), L('천천히 쉬었다 가요', 'Rest a while, dear')], pre: [L('아이고, ', 'Oh my, '), L('그래그래, ', 'There, there, ')] },
+    { id: 'rabbit', x: 5020, d: 0.1, emoji: '🐰', color: '#eac2d2', name: L('토끼 깡총', 'Bunny Hop'), role: L('응원하는 친구', 'A cheerful friend'),
+      hi: L('안녕! 무슨 일이 있었어요? 내가 귀 쫑긋 세우고 들어줄게요!', 'Hi! What happened? My ears are up — I’m listening!'),
+      who: L('나는 토끼 깡총이에요! 깡총깡총 뛰어다니며 친구들을 응원해요.', 'I’m Bunny Hop! I hop around cheering everyone on.'),
+      doing: L('명언 계단을 오르다 잠깐 쉬는 중이에요! 계단이 끝없이 이어져서 신나요.', 'I’m taking a break from climbing the Wisdom Stairs! They never end — so fun!'),
+      greet: [L('깡총! 💬 같이 이야기해요', 'Hop! 💬 Let’s talk'), L('오늘도 응원해요!', 'Cheering for you!')], pre: [L('깡총! ', 'Hop! '), ''] },
+    { id: 'byeoli', human: true, x: 5910, d: 0.14, range: [5850, 5990], speed: 18, emoji: '🔭', color: '#8fb8e3',
+      name: L('별이', 'Byeoli'), role: L('별을 좋아하는 아이', 'Star lover'),
+      look: { s: 0, h: 7, hs: 3, o: 0, ot: 0, worn: [10] },
+      hi: () => L('안녕! 나는 별이에요. 오늘 달은 ' + moonInfo().name + '이래요! 같이 하늘 이야기할래요?', 'Hi! I’m Byeoli. Tonight’s moon is a ' + moonInfo().name + '! Want to talk about the sky?'),
+      who: L('나는 별이에요. 별자리랑 달 이야기를 제일 좋아해요.', 'I’m Byeoli. I love stars, constellations and the moon.'),
+      doing: () => L('망원경으로 하늘을 보고 있었어요. 오늘 달은 ' + moonInfo().name + '이에요!', 'I was looking at the sky. Tonight’s moon is a ' + moonInfo().name + '!'),
+      greet: [L('오늘 달 모양 알아요? 💬', 'Know tonight’s moon? 💬'), L('같이 별 볼래요?', 'Stargaze with me?')], pre: ['', ''] },
   ];
-  const CS_FEELINGS = [
-    { k: 'worry', ico: '😟', label: '걱정돼요', v: '걱정이 마음을 꽉 채우고 있군요. 그럴 땐 누구나 숨이 답답해져요.',
-      tip: '걱정을 "지금 내가 할 수 있는 것"과 "그렇지 않은 것"으로 나눠 봐요. 지금 할 수 있는 작은 것 하나만 떠올려도 마음이 가벼워져요.', go: ['tree', '숨 고르기'], heavy: true },
-    { k: 'sad', ico: '😢', label: '속상해요', v: '속상한 일이 있었군요. 그 마음, 충분히 그럴 수 있어요.',
-      tip: '슬픔은 억지로 밀어내지 않아도 돼요. "많이 속상했구나" 하고 스스로를 토닥여 주는 것부터 시작해요.', go: ['garden', '마음 꽃밭 가기'], heavy: true },
-    { k: 'angry', ico: '😠', label: '화가 나요', v: '화가 많이 났군요. 화는 "내게 중요한 게 있다"는 신호이기도 해요.',
-      tip: '화가 솟을 땐 먼저 숨을 길게 내쉬어요. 그리고 "나는 ~해서 화가 났어"라고 마음속으로 이름을 붙이면 불길이 가라앉아요.', go: ['rain', '빗소리 듣기'], heavy: true },
-    { k: 'nervous', ico: '😣', label: '긴장돼요', v: '곧 중요한 일이 있나 봐요. 긴장되는 건 잘 해내고 싶은 마음이에요.',
-      tip: '발끝부터 어깨까지 힘을 꾹 줬다가 "후—" 풀어 봐요. 지금 여기 5가지를 둘러보면 마음이 현재로 돌아와요.', go: ['tree', '지금 여기 해보기'], heavy: true },
-    { k: 'lonely', ico: '🥺', label: '외로워요', v: '혼자인 것 같은 날이군요. 그 마음을 이야기해 줘서 고마워요.',
-      tip: '외로울 땐 작은 연결 하나가 큰 힘이 돼요. 오늘 "고마워" 한마디를 건넬 사람을 한 명 떠올려 봐요.', go: ['garden', '좋은 일 심기'], heavy: true },
-    { k: 'ok', ico: '🙂', label: '괜찮아요', v: '마음이 평온하군요. 그 좋은 기분을 오래 간직하면 좋겠어요.',
-      tip: '좋은 순간은 음미할수록 길어져요. 지금 기분 좋은 이유를 하나 떠올려 마음 꽃밭에 씨앗으로 심어 둘까요?', go: ['garden', '좋은 일 심기'], heavy: false },
+  const val = (v) => (typeof v === 'function' ? v() : v);
+  const pickOne = (a) => a[randInt(a.length)];
+
+  /* ----- 무엇에 대한 말인지 알아듣기 (낱말 단서) ----- */
+  const ZONE_RE = ZONES.map((z) => [z.id, new RegExp('(' + [z.name, z.short].map((x) => x.replace(/\s+/g, '\\s*')).join('|') + ')', 'i')]);
+  const INTENTS = [
+    ['crisis', /(죽고\s*싶|죽을래|죽어\s*버|자살|자해|목숨|사라지고\s*싶|없어지고\s*싶|살기\s*싫|kill\s*myself|suicide|want\s*to\s*die|hurt\s*myself|self[-\s]?harm)/i],
+    ['harm', /(때려|때렸|때린|맞았|맞아서|폭력|학대|괴롭|따돌|왕따|놀려|놀림|bull(y|ied|ying)|hit\s*me|beat\s*me|abuse)/i],
+    ['poem', /(동시|시\s*(들려|읽어|하나)|이야기\s*(들려|해\s*줘)|poem|story)/i],
+    ['joke', /(웃긴|재밌는\s*(얘기|이야기|거)|농담|수수께끼|퀴즈|joke|funny|riddle)/i],
+    ['moon', /(오늘\s*달|달\s*모양|보름달|초승달|하현달|상현달|그믐달|별자리|별\s*(보|이야기)|하늘\s*(보|이야기)|moon|constellation|stars?\b|sky)/i],
+    ['test', /(시험|발표|대회|떨려|긴장|단원\s*평가|받아쓰기|test|exam|quiz|presentation|nervous)/i],
+    ['friend', /(싸웠|다퉜|삐졌|절교|친구(랑|와|가|한테|들이)|fight|argue|my\s*friend)/i],
+    ['family', /(엄마|아빠|부모|동생|형이|형한테|누나|언니|오빠|가족|할머니|할아버지|mom|dad|parent|brother|sister|family|grand(ma|pa))/i],
+    ['study', /(공부|숙제|학원|성적|수학|영어\s*단어|homework|study|grades?|math)/i],
+    ['sleep', /(잠이?\s*안|못\s*자|악몽|졸려|sleep|nightmare)/i],
+    ['sad', /(슬퍼|슬프|속상|우울|눈물|울었|울고|울어|서운|\bsad\b|cry|upset|\bdown\b|hurt)/i],
+    ['angry', /(화나|화가|화났|짜증|열받|억울|빡치|angry|\bmad\b|annoyed|unfair)/i],
+    ['worry', /(걱정|불안|무서|두려|겁나|worr|anxious|scared|afraid|fear)/i],
+    ['lonely', /(외로|혼자|친구가\s*없|아무도|lonely|alone|no\s*friends)/i],
+    ['tired', /(피곤|힘들|지쳐|지친|기운이?\s*없|tired|exhausted|worn\s*out)/i],
+    ['bored', /(심심|지루|할\s*게\s*없|bored)/i],
+    ['recommend', /(추천|어디\s*(가|갈)|뭐\s*하지|뭐\s*할까|뭐\s*하면|what\s*should|recommend|where\s*should)/i],
+    ['proud', /(잘했|칭찬|해냈|성공|1등|상\s*받|proud|did\s*it|\bwon\b)/i],
+    ['happy', /(기뻐|기쁘|행복|신나|신났|재밌었|재미있었|좋았|최고|설레|happy|excited|great|awesome|\bfun\b|glad)/i],
+    ['loveyou', /(좋아해|사랑해|love\s*you|like\s*you)/i],
+    ['who', /(누구(야|세요|예요|니)?|이름이?\s*뭐|넌\s*뭐|너는\s*뭐|who\s*are\s*you|your\s*name)/i],
+    ['doing', /(뭐\s*해|뭐하|뭐\s*하고|what\s*are\s*you\s*doing)/i],
+    ['bye', /(잘\s*있어|안녕히|갈게|가볼게|다음에\s*봐|\bbye\b|see\s*you|good\s*night)/i],
+    ['thanks', /(고마|감사|땡큐|thank)/i],
+    ['greet', /^(안녕|하이|헬로|반가|hello|\bhi\b|hey)/i],
+    ['ok', /(괜찮|그냥|보통|so\s*so|okay|\bfine\b)/i],
+    ['yes', /^(응|어|네|넹|그래|좋아|웅|yes|yeah|yep|ok|sure)[.!~ ]*$/i],
+    ['no', /^(아니|아뇨|싫어|no|nope)[.!~ ]*$/i],
   ];
-  let curRes = null, csMoreI = 0, csGotCoin = false;
-  function spawnResidents() {
-    RESIDENTS.forEach((r) => {
-      const e = el('div', 'resident r-' + r.id);
-      e.style.setProperty('--rc', r.color);
-      e.innerHTML = '<div class="p-label">' + r.emoji + ' ' + r.name + '</div><div class="res-body"><span class="res-face">' + r.emoji + '</span></div>';
-      peopleEl.appendChild(e); r.el = e;
-    });
+  function intentOf(text) {
+    for (const [k, re] of INTENTS) if (re.test(text)) return k;
+    for (const [id, re] of ZONE_RE) if (re.test(text)) return 'zone:' + id;
+    return 'other';
   }
-  function csBubble(who, html) {
+
+  /* ----- 대답 (말 + 이어지는 질문 + 같이 가 볼 곳) ----- */
+  const R = {
+    sad: { l: [L('많이 속상했겠어요. 그 마음, 충분히 그럴 수 있어요.', 'That must have really hurt. It’s okay to feel that way.'), L('마음이 아팠군요. 이야기해 줘서 고마워요.', 'Your heart hurt. Thank you for telling me.'), L('속상할 땐 울어도 괜찮아요. 눈물은 마음을 씻어 줘요.', 'It’s okay to cry when you’re sad. Tears wash the heart.')],
+      q: [L('어떤 일이 있었는지 조금 더 말해 줄래요?', 'Will you tell me a little more about what happened?'), L('지금 마음을 날씨로 말하면 어떤 날씨예요?', 'If your heart were weather right now, what would it be?')], go: ['reading', L('다독이는 말 보러 가기', 'Read some comforting words')], heavy: 1 },
+    angry: { l: [L('화가 많이 났군요. 화는 ‘나에게 중요한 게 있다’는 신호이기도 해요.', 'You’re really angry. Anger can mean something matters to you.'), L('억울하고 화났겠다. 그 마음 충분히 그럴 수 있어요.', 'That sounds unfair and upsetting. Your feelings make sense.')],
+      q: [L('숨을 길게 ‘후—’ 내쉬어 볼까요? 그리고 무엇 때문에 화가 났는지 이름을 붙여 봐요.', 'Let’s breathe out a long “whoo—”. Then try naming what made you angry.')], go: ['rain', L('빗소리 들으며 식히기', 'Cool down with the rain')], heavy: 1 },
+    worry: { l: [L('걱정이 마음을 꽉 채우고 있나 봐요.', 'It sounds like worry is filling up your heart.'), L('불안할 땐 누구나 마음이 콩닥콩닥해요.', 'Everyone’s heart pounds when they feel anxious.')],
+      q: [L('그 걱정 가운데 지금 내가 할 수 있는 작은 일은 뭐가 있을까요?', 'Is there one small thing you can do about it right now?'), L('걱정을 상자에 맡겨 두고 나중에 다시 열어 보는 방법도 있어요.', 'You can also leave the worry in a box and open it again later.')], go: ['tool:worry', L('걱정 상자에 맡기기', 'Put it in the worry box')], heavy: 1 },
+    test: { l: [L('곧 중요한 일이 있군요! 긴장되는 건 잘하고 싶은 마음이 있어서예요.', 'Something big is coming up! Feeling nervous means you want to do well.'), L('떨리는 건 자연스러워요. 준비한 만큼 충분히 잘할 거예요.', 'It’s natural to feel nervous. You’ll do just fine with what you prepared.')],
+      q: [L('넷을 세며 들이쉬고, 여섯을 세며 내쉬어 볼까요? 조금 나아졌어요?', 'Breathe in for 4 and out for 6. Feel a little better?')], go: ['tree', L('같이 숨 고르기', 'Breathe together')], heavy: 1 },
+    friend: { l: [L('친구랑 마음이 엇갈렸군요. 많이 신경 쓰이겠어요.', 'You and your friend didn’t see eye to eye. That must be on your mind.'), L('친구 사이에 다툼이 생기면 마음이 무거워요.', 'Arguing with a friend makes the heart feel heavy.')],
+      q: [L('그 친구에게 하고 싶은 말이 있다면 뭐예요?', 'If you could tell your friend one thing, what would it be?'), L('먼저 ‘아까는 미안했어’라고 말해 보면 어때요? 용기가 필요하지만 마음이 가벼워질 거예요.', 'How about saying “Sorry about earlier” first? It takes courage, but it lightens the heart.')], go: ['lantern', L('마음 내려놓으러 가기', 'Let the feeling go')], heavy: 1 },
+    family: { l: [L('가족 이야기군요. 가까운 사이라서 더 마음이 쓰이죠.', 'It’s about family. We care more because they’re close.'), L('가족이랑 있었던 일이군요.', 'Something happened with your family.')],
+      q: [L('그때 마음이 어땠어요?', 'How did you feel then?'), L('가족에게 지금 마음을 짧게 말해 보면 어떨까요?', 'Could you tell your family how you feel, even briefly?')], heavy: 1 },
+    study: { l: [L('공부하느라 애쓰고 있군요.', 'You’re working hard at studying.'), L('숙제나 공부가 많으면 지칠 수 있어요.', 'Lots of homework can wear you out.')],
+      q: [L('작게 나눠서 하나씩 해 보면 어때요? 제일 쉬운 것부터!', 'Try breaking it into small pieces. Start with the easiest!'), L('공부하다가 잠깐 쉬는 것도 실력이에요.', 'Taking short breaks is a skill too.')], go: ['stair', L('명언 계단 오르기', 'Climb the Wisdom Stairs')] },
+    sleep: { l: [L('잠이 잘 안 오는군요.', 'You’re having trouble sleeping.'), L('밤에 마음이 복잡하면 잠들기 어려워요.', 'It’s hard to fall asleep when your mind is busy.')],
+      q: [L('누워서 발끝부터 머리까지 하나씩 힘을 빼 봐요. ‘잠드는 숨’도 도움이 돼요.', 'Lie down and relax from your toes to your head. The “sleepy breath” helps too.')], go: ['tree', L('잠드는 숨 해보기', 'Try the sleepy breath')] },
+    lonely: { l: [L('혼자인 것 같은 날이군요. 나한테 이야기해 줘서 고마워요.', 'It feels like you’re alone today. Thank you for telling me.'), L('외로울 땐 마음이 텅 빈 것 같죠.', 'Loneliness can make the heart feel empty.')],
+      q: [L('오늘 ‘안녕’ 하고 먼저 인사해 볼 사람이 있을까요?', 'Is there someone you could say “hi” to first today?'), L('이 마을을 돌아다니면 다른 친구들도 만날 수 있어요.', 'Walk around the village and you’ll meet other friends too.')], go: ['tool:kind', L('오늘의 친절 미션 보기', 'See today’s kindness mission')], heavy: 1 },
+    tired: { l: [L('많이 지쳤군요. 오늘 정말 애썼어요.', 'You’re really worn out. You tried so hard today.'), L('힘들 땐 쉬어 가도 돼요. 쉬는 것도 중요한 일이에요.', 'It’s okay to rest when things are hard. Resting matters too.')],
+      q: [L('잠깐 눈을 감고 빗소리를 들어 볼까요?', 'Want to close your eyes and listen to the rain for a bit?')], go: ['rain', L('빗소리 듣기', 'Listen to the rain')] },
+    bored: { l: [L('심심하군요! 그럼 재미있는 걸 찾아볼까요?', 'Bored? Let’s find something fun!')],
+      q: [L('명언 계단은 끝없이 이어져요. 어디까지 오를 수 있는지 도전해 볼래요?', 'The Wisdom Stairs never end. Want to see how high you can climb?')], go: ['stair', L('명언 계단 가기', 'Go to the Wisdom Stairs')] },
+    happy: { l: [L('와, 좋은 일이 있었군요! 듣기만 해도 기분이 좋아져요.', 'Wow, something good happened! I feel happy just hearing it.'), L('그 기쁜 마음 정말 반가워요!', 'I’m so glad you feel that way!')],
+      q: [L('무엇 덕분에 기분이 좋았어요? 마음 꽃밭에 씨앗으로 심어 두면 오래 기억할 수 있어요.', 'What made you feel good? Plant it as a seed in the Heart Garden to remember it.')], go: ['garden', L('좋은 일 심으러 가기', 'Plant a good thing')] },
+    proud: { l: [L('정말 잘했어요! 스스로를 꼭 칭찬해 줘요.', 'You did great! Be sure to praise yourself.'), L('멋져요! 그동안 노력한 덕분이에요.', 'Amazing! That’s thanks to all your effort.')],
+      q: [L('어떻게 해냈는지 들려줄래요?', 'Will you tell me how you did it?')], go: ['garden', L('좋은 일 심으러 가기', 'Plant a good thing')] },
+    ok: { l: [L('괜찮다니 다행이에요.', 'I’m glad you’re okay.'), L('그렇군요. 평범한 날도 소중해요.', 'I see. Ordinary days are precious too.')],
+      q: [L('오늘 작게라도 좋았던 일이 있었어요?', 'Was there anything good today, even something small?')] },
+    loveyou: { l: [L('고마워요! 그렇게 말해 주니 마음이 따뜻해져요. 그 다정한 마음을 친구와 가족에게도 나눠 줘요.', 'Thank you! That warms my heart. Share that kindness with your friends and family too.')] },
+    thanks: { l: [L('나도 고마워요! 이야기 나눠서 즐거웠어요.', 'Thank you too! I enjoyed talking.'), L('천만에요. 언제든 또 놀러 와요.', 'You’re welcome. Come visit anytime.')] },
+  };
+  const JOKES = L([
+    '세상에서 가장 뜨거운 과일은? …천도복숭아! (천 도) 🍑', '왕이 넘어지면? …킹콩! 👑', '소가 웃으면? …우하하! 🐮', '아홉 명의 아이를 세 글자로 하면? …아이구! (아이 9) 😄', '바나나가 웃으면? …바나나킥! 🍌',
+  ], [
+    'Why did the cookie go to the doctor? It felt crummy! 🍪', 'What do you call a sleeping dinosaur? A dino-snore! 🦕', 'Why are fish so smart? They live in schools! 🐟', 'What has hands but can’t clap? A clock! ⏰',
+  ]);
+  const ZONE_DESC = {
+    plaza: L('쉼터 광장은 마을의 한가운데예요. 안내를 보고 오늘의 친절 미션도 확인할 수 있어요.', 'Shelter Square is the heart of the village. Check the guide and today’s kindness mission there.'),
+    reading: L('마음 글밭에는 동시와 다독이는 말, 좋은 말이 있어요.', 'The Reading Nook has poems, comforting words and good sayings.'),
+    shop: L('숲속 가게에서 마음 동전으로 옷과 동물 친구를 고를 수 있어요.', 'At the Forest Shop you can spend heart coins on outfits and pets.'),
+    links: L('링크 나눔터에서는 좋은 자료와 생각을 나눠요.', 'The Link Board is where we share good links and thoughts.'),
+    tree: L('숨 쉬는 나무에서는 숨 고르기, 지금 여기, 생각 구름을 해 볼 수 있어요.', 'At the Breathing Tree you can breathe, try Here & now, or float thought clouds.'),
+    spring: L('마음 구슬 샘에서 구슬을 한 알씩 넘기며 숨을 세어요.', 'At the Bead Spring you count breaths, one bead at a time.'),
+    lantern: L('염원 등불터에서는 바라는 마음을 등불로 띄우고, 무거운 마음은 내려놓아요.', 'At the Wish Lanterns you float hopes and let heavy feelings go.'),
+    garden: L('마음 꽃밭에는 좋았던 일을 심고, 모두 함께 꽃을 가꿔요.', 'In the Heart Garden you plant good things and grow flowers together.'),
+    pond: L('마음 날씨 연못에서는 지금 마음에 날씨 이름을 붙여요. 걱정 상자도 있어요.', 'At the Mood Pond you name your feelings like weather. The worry box is there too.'),
+    rain: L('빗소리 정자에서는 빗소리, 시냇물, 숲, 파도 소리를 들으며 쉬어요.', 'At the Rain Pavilion you rest with rain, stream, forest or wave sounds.'),
+    stair: L('명언 계단은 끝없이 이어져요. 10칸마다 좋은 말을 만나요.', 'The Wisdom Stairs never end. You find good words every 10 steps.'),
+    temple: L('고요한 산사에서는 탑돌이를 하고 범종 소리를 끝까지 들어요.', 'At the Quiet Temple you walk around the pagoda and listen to the bell.'),
+    hill: L('별빛 언덕에서는 별이 된 마음을 보고, 하늘을 올려다볼 수 있어요.', 'On Starlight Hill you see wishes that became stars and look up at the sky.'),
+  };
+  const FALLBACK = [
+    L('그렇구나. 조금 더 이야기해 줄래요?', 'I see. Will you tell me a little more?'),
+    L('응응, 듣고 있어요. 그래서 어떻게 됐어요?', 'Mm-hm, I’m listening. What happened next?'),
+    L('이야기해 줘서 고마워요. 그때 마음은 어땠어요?', 'Thanks for telling me. How did you feel then?'),
+    L('그랬군요. 지금은 어떤 기분이에요?', 'I see. How are you feeling now?'),
+    L('음, 그 마음 알 것 같아요. 내가 도울 수 있는 게 있을까요?', 'Hmm, I think I understand. Is there anything I can do to help?'),
+  ];
+  const START_CHIPS = [
+    [L('😊 기분 좋아요', '😊 I feel good'), L('오늘 기분 좋아요', 'I feel good today')],
+    [L('😟 걱정 있어요', '😟 I’m worried'), L('걱정이 있어요', 'I have a worry')],
+    [L('😢 속상해요', '😢 I’m upset'), L('속상해요', 'I’m upset')],
+    [L('😠 화났어요', '😠 I’m angry'), L('화가 났어요', 'I’m angry')],
+    [L('🥱 심심해요', '🥱 I’m bored'), L('심심해요', 'I’m bored')],
+    [L('🗺️ 어디 가면 좋아요?', '🗺️ Where should I go?'), L('어디 가면 좋을까요?', 'Where should I go?')],
+  ];
+
+  let curRes = null, csGotCoin = false, csTurns = 0, csLast = '', csTyping = null;
+  function csBubble(who, text, isHtml) {
     const b = el('div', 'cs-row ' + who);
-    if (who === 'npc') b.innerHTML = '<span class="cs-av">' + curRes.emoji + '</span><div class="cs-bubble">' + html + '</div>';
-    else b.innerHTML = '<div class="cs-bubble">' + html + '</div>';
+    if (who === 'npc') b.innerHTML = '<span class="cs-av">' + curRes.emoji + '</span><div class="cs-bubble"></div>';
+    else b.innerHTML = '<div class="cs-bubble"></div>';
+    const bb = b.querySelector('.cs-bubble');
+    if (isHtml) bb.innerHTML = text; else bb.textContent = text;
     $('csBody').appendChild(b);
     $('csBody').scrollTop = $('csBody').scrollHeight;
     return b;
   }
   function csOptions(opts) {
+    $('csBody').querySelectorAll('.cs-opts').forEach((x) => x.remove());
     const box = el('div', 'cs-opts');
-    opts.forEach((o) => { const b = el('button', 'cs-opt', o.label); b.type = 'button'; b.addEventListener('click', () => { if (o.keep) {} else box.remove(); o.fn(); }); box.appendChild(b); });
+    opts.forEach((o) => { const b = el('button', 'cs-opt'); b.type = 'button'; b.textContent = o.label; b.addEventListener('click', () => { box.remove(); o.fn(); }); box.appendChild(b); });
     $('csBody').appendChild(box);
     $('csBody').scrollTop = $('csBody').scrollHeight;
     return box;
   }
+  function npcSay(text, opts, delay) {
+    if (csTyping) csTyping.remove();
+    csTyping = csBubble('npc', '<span class="cs-dots"><i></i><i></i><i></i></span>', true);
+    const me0 = curRes;
+    setTimeout(() => {
+      if (csTyping) { csTyping.remove(); csTyping = null; }
+      if (curRes !== me0 || $('talkModal').hidden) return;
+      csBubble('npc', text);
+      if (opts && opts.length) csOptions(opts);
+    }, delay || Math.min(1400, 450 + text.length * 12));
+  }
+  function goAction(go) {
+    const [g, label] = go;
+    return { label: '→ ' + label, fn: () => { closeModal('talkModal'); if (g.indexOf('tool:') === 0) goTool(g.slice(5)); else if (g === 'tree' && /잠드는|sleepy/i.test(label)) { enterZone('tree'); setBreathMode('breath'); } else warpTo(g); } };
+  }
   function openCounsel(res) {
-    curRes = res; csMoreI = 0; csGotCoin = false;
+    curRes = res; csGotCoin = false; csTurns = 0; csLast = '';
     $('csIco').textContent = res.emoji; $('csName').textContent = res.name;
-    $('csSub').textContent = '마을에 사는 친구예요. 마음을 편히 이야기해도 돼요.';
-    $('csBody').textContent = '';
+    $('csSub').textContent = res.role + ' · ' + L('하고 싶은 말을 편하게 적어 보세요.', 'Say whatever is on your mind.');
+    $('csBody').textContent = ''; $('csText').value = '';
     openModal('talkModal');
-    csBubble('npc', res.hi);
-    csAskFeeling();
+    csBubble('npc', val(res.hi));
+    csOptions(START_CHIPS.map(([label, say]) => ({ label, fn: () => userSay(say) })));
+    if (!isTouch) setTimeout(() => $('csText').focus(), 60);
   }
-  function csAskFeeling() {
-    csOptions(CS_FEELINGS.map((f) => ({ label: f.ico + ' ' + f.label, fn: () => csRespond(f) })));
+  function endChips() { return [{ label: L('숲으로 돌아가기', 'Back to the forest'), fn: () => closeModal('talkModal') }]; }
+  function giveTalkCoin() {
+    if (csGotCoin) return '';
+    csGotCoin = true; const add = earn('talk');
+    return add ? ' 🪙+' + add : '';
   }
-  function csRespond(f) {
-    csBubble('me', f.ico + ' ' + f.label);
-    setTimeout(() => {
-      csBubble('npc', f.v + '<br><br>💡 ' + f.tip);
-      const opts = [
-        { label: '같이 ' + f.go[1], fn: () => { closeModal('talkModal'); warpTo(f.go[0]); } },
-        { label: '조금 더 이야기할래요', fn: () => csMore(f) },
-        { label: '고마워요, 이제 괜찮아요', fn: () => csEnd(f) },
-      ];
-      csOptions(opts);
-    }, 420);
+  function userSay(raw) {
+    const text = String(raw || '').trim().slice(0, 80);
+    if (!text || !curRes) return;
+    csBubble('me', text);
+    csTurns++;
+    const chk = window.Filter ? window.Filter.check(text) : { ok: true };
+    const pre = pickOne(curRes.pre || ['']);
+    const rude = /(바보|멍청|꺼져|닥쳐|못생|돼지야|stupid|idiot|dumb|shut\s*up|hate\s*you|ugly)/i.test(text);
+    if (rude || (!chk.ok && !/전화|개인정보|링크/.test(chk.reason))) { npcSay(L('그 말은 듣는 마음이 아플 수 있어요. 바른 말, 고운 말로 다시 이야기해 줄래요?', 'Those words might hurt. Could you say it again with kind words?')); return; }
+    if (!chk.ok) { npcSay(L('이름이나 전화번호, 주소 같은 건 여기에 적지 않아요. 마음만 편하게 이야기해 줘요.', 'Let’s not share names, phone numbers or addresses here. Just tell me how you feel.')); return; }
+    let k = intentOf(text);
+    if (k === 'crisis') {
+      csLast = 'crisis';
+      npcSay(L('그 말을 들으니 정말 걱정돼요. 힘든 마음을 이야기해 줘서 고마워요. 혼자 견디지 않아도 돼요. 지금 바로 믿을 수 있는 어른이나 선생님께 꼭 이야기해요. 전화로도 도움을 받을 수 있어요: 청소년상담 ☎1388, 자살예방상담 ☎109 (24시간)',
+        'I’m really worried hearing that. Thank you for telling me. You don’t have to carry this alone. Please talk to a trusted adult or teacher right now. In Korea you can also call 1388 (youth counseling) or 109 (24-hour crisis line).'),
+        [{ label: L('🧑‍🏫 어른께 이야기할게요', '🧑‍🏫 I’ll tell an adult'), fn: () => { csBubble('me', L('어른께 이야기할게요', 'I’ll tell an adult')); npcSay(L('정말 용기 있는 결정이에요. 지금 바로 이야기해요. 나도 여기서 응원할게요. 🌿', 'That’s a brave choice. Go tell them now — I’m cheering for you. 🌿'), endChips()); } },
+          goAction(['tree', L('같이 숨 고르기', 'Breathe together')])], 900);
+      return;
+    }
+    if (k === 'harm') {
+      csLast = 'harm';
+      npcSay(L('그런 일이 있었다니 많이 아프고 무서웠겠어요. 그건 절대 내 잘못이 아니에요. 꼭 선생님이나 부모님께 이야기해요. 학교폭력은 ☎117에서도 도와줘요.',
+        'That must have hurt and been scary. It is never your fault. Please tell a teacher or your parents. In Korea, school violence help is at 117.'),
+        [{ label: L('🧑‍🏫 선생님께 말할게요', '🧑‍🏫 I’ll tell my teacher'), fn: () => { csBubble('me', L('선생님께 말할게요', 'I’ll tell my teacher')); npcSay(L('잘 생각했어요. 이야기하는 건 용기 있는 일이에요. 🌿', 'Good thinking. Speaking up takes courage. 🌿'), endChips()); } }], 900);
+      return;
+    }
+    if (k === 'yes' && csLast === 'offerPoem') k = 'poem';
+    if ((k === 'yes' || k === 'no') && !csLast) k = 'other';
+    let say = '', opts = null;
+    if (k === 'poem') {
+      const p = pickOne(CALM.POEMS || [{ t: '숨', b: '' }]);
+      say = L('동시 한 편 들려줄게요.\n\n「' + p.t + '」\n' + p.b, 'Here’s a poem for you.\n\n“' + p.t + '”\n' + p.b);
+      opts = [goAction(['reading', L('마음 글밭에서 더 읽기', 'Read more in the Reading Nook')])];
+    } else if (k === 'joke') { say = pickOne(JOKES) + ' ' + L('조금 웃었어요? 😊', 'Did that make you smile? 😊'); }
+    else if (k === 'moon') { const m = moonInfo(); say = L('오늘 달은 ' + m.name + '이에요. 별빛 언덕에서 ‘하늘 올려다보기’를 하면 이번 달 별자리도 볼 수 있어요.', 'Tonight’s moon is a ' + m.name + '. Try “Look up at the sky” on Starlight Hill to see this month’s constellations.'); opts = [goAction(['tool:awe', L('하늘 올려다보기', 'Look up at the sky')])]; }
+    else if (k === 'who') say = val(curRes.who);
+    else if (k === 'doing') { say = val(curRes.doing); if (curRes.id === 'yunseul') csLast = 'offerPoem'; }
+    else if (k === 'greet') say = pre + L('반가워요! 오늘 기분은 어때요?', 'Nice to see you! How are you feeling today?');
+    else if (k === 'bye') { say = L('잘 가요! 또 놀러 와요. 🌿', 'Bye! Come visit again. 🌿') + giveTalkCoin(); opts = endChips(); }
+    else if (k === 'thanks') { say = pickOne(R.thanks.l) + giveTalkCoin(); opts = endChips(); }
+    else if (k === 'recommend') { const ids = ['tree', 'rain', 'garden', 'stair', 'hill', 'pond', 'temple']; const z = pickOne(ids); say = L('이런 곳은 어때요? ', 'How about this? ') + ZONE_DESC[z]; opts = [goAction([z, zoneById(z).name + L(' 가기', '')])]; }
+    else if (k.indexOf('zone:') === 0) { const z = k.slice(5); say = ZONE_DESC[z] || ''; opts = [goAction([z, zoneById(z).name + L(' 가기', '')])]; }
+    else if (k === 'yes') say = L('좋아요! 그럼 천천히 이야기해 봐요.', 'Great! Let’s talk slowly.');
+    else if (k === 'no') say = L('괜찮아요. 말하고 싶을 때 말해도 돼요. 나는 여기 있을게요.', 'That’s okay. Tell me whenever you want. I’ll be here.');
+    else if (R[k]) {
+      const r = R[k];
+      say = pre + pickOne(r.l) + (r.q ? ' ' + pickOne(r.q) : '');
+      if (r.go) opts = [goAction(r.go)];
+      if (r.heavy && csTurns >= 3) say += ' ' + L('혹시 마음이 계속 무겁다면 믿을 수 있는 어른이나 선생님께도 꼭 이야기해요.', 'If it keeps feeling heavy, please tell a trusted adult or teacher too.');
+    } else {
+      say = pickOne(FALLBACK.filter((x) => x !== csLast));
+    }
+    if (k !== 'doing') csLast = k === 'other' ? say : k;
+    if (!opts && csTurns >= 5) opts = [{ label: L('😊 고마워요, 이제 갈게요', '😊 Thanks, I’ll go now'), fn: () => userSay(L('고마워요', 'Thanks')) }];
+    npcSay(say, opts);
   }
-  function csMore(f) {
-    const line = curRes.more[csMoreI % curRes.more.length]; csMoreI++;
-    csBubble('npc', line);
-    setTimeout(() => {
-      const opts = [
-        { label: '같이 ' + f.go[1], fn: () => { closeModal('talkModal'); warpTo(f.go[0]); } },
-        { label: '조금 더 이야기할래요', fn: () => csMore(f) },
-        { label: '고마워요, 이제 괜찮아요', fn: () => csEnd(f) },
-      ];
-      csOptions(opts);
-    }, 360);
+  $('csForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('csText').value; $('csText').value = ''; userSay(v); });
+
+  /* ----- 마을 친구 그리기 · 오가기 · 먼저 인사하기 ----- */
+  function spawnResidents() {
+    RESIDENTS.forEach((r) => {
+      const label = '<div class="p-label talk-label"><b>💬 ' + esc(r.name) + '</b><small>' + esc(r.role) + '</small></div><span class="talk-mark" aria-hidden="true">💬</span>';
+      let e;
+      if (r.human) {
+        e = el('div', 'person human-npc talker', label + '<div class="flipper">' + A.person(r.look) + '</div><span class="res-ring"></span>');
+        r.tx = r.x; r.wait = rand(1, 4);
+      } else {
+        e = el('div', 'resident talker r-' + r.id, label + '<div class="res-body"><span class="res-face">' + r.emoji + '</span></div><span class="res-ring"></span>');
+      }
+      e.style.setProperty('--rc', r.color);
+      e.setAttribute('role', 'button'); e.setAttribute('aria-label', r.name + ' — ' + L('이야기하기', 'Talk'));
+      peopleEl.appendChild(e); r.el = e;
+    });
   }
-  function csEnd(f) {
-    let msg = '언제든 또 놀러 와요. 여기서 기다릴게요. 🌿';
-    if (f && f.heavy) msg = '이야기해 줘서 고마워요. 혹시 마음이 계속 많이 무겁다면, 믿을 수 있는 어른이나 선생님께 꼭 이야기해요. 나도 여기서 늘 응원할게요. 🌿';
-    csBubble('npc', msg);
-    if (!csGotCoin) { csGotCoin = true; const add = earn('talk'); if (add) csBubble('npc', '🪙 마음 동전 +' + add + ' — 마음을 나눠 줘서 고마워요.'); }
-    csOptions([{ label: '숲으로 돌아가기', fn: () => closeModal('talkModal') }]);
+  function updateResidents(dt) {
+    const talking = !$('talkModal').hidden ? curRes : null;
+    RESIDENTS.forEach((r) => {
+      if (!r.el) return;
+      if (r.human) {
+        const near = Math.abs(r.x - me.x) < 70 && Math.abs(r.d - me.d) < 0.3;
+        if (talking === r || near) {
+          r.el.classList.remove('walking');
+          r.el.classList.toggle('left', me.x < r.x);
+        } else if (r.wait > 0) { r.wait -= dt; r.el.classList.remove('walking'); }
+        else {
+          const dx = r.tx - r.x, step = r.speed * dt;
+          if (Math.abs(dx) <= step) { r.x = r.tx; r.wait = rand(2.5, 6); r.tx = rand(r.range[0], r.range[1]); }
+          else { r.x += Math.sign(dx) * step; r.el.classList.add('walking'); r.el.classList.toggle('left', dx < 0); }
+        }
+        placeAt(r.el, r.x, r.d, 0.97);
+      } else placeAt(r.el, r.x, r.d, 0.98);
+      // 가까이 오면 먼저 인사해요 (1분에 한 번)
+      const dist = Math.abs(r.x - me.x);
+      if (dist < 260 && !modalOpen() && (!r.saidAt || Date.now() - r.saidAt > 60000)) { r.saidAt = Date.now(); showBubble(r.el, pickOne(r.greet), 3800, 'talk-bubble'); }
+    });
   }
+
 
   /* ===================== 함께 접속한 사람 ===================== */
   const others = new Map();
@@ -2780,7 +3058,7 @@
   const MG_DAILY = 3, MG_PAGE = 12, MG_MAX = 240;
   const STAGE_NAME = ['🌰 씨앗', '🌱 새싹', '🌷 꽃봉오리', '🌸 활짝 핀 꽃'];
   const STAGE_NEXT = ['싹이 터요', '꽃봉오리가 맺혀요', '꽃이 피어요'];
-  let gardenTab = 'mine', mgPage = 0, mgKind = 0, mgSeed = 0, mgSel = null, savorTimer = null, mgDiaryKind = -1;
+  let gardenTab = 'shared', mgPage = 0, mgKind = 0, mgSeed = 0, mgSel = null, savorTimer = null, mgDiaryKind = -1;
   function saveMg() { store.set('ms_garden', mg); }
   const mgYesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); };
   function mgTodayCount() { return mg.plants.filter((p) => p.day === today()).length; }
@@ -3184,14 +3462,7 @@
   function openMusic() {
     const list = $('musicList'); list.textContent = '';
     const opts = [['off', '🔕', '끄기', '조용히'], ['forest', '🌲', '숲 소리', '새소리와 바람']];
-    const icons = { bowl: '🧘', sunlight: '🌼', chime: '🎐', jingle: '🔔', silent: '🌙', joy: '🎄', wish: '⛄', deck: '🎁' };
-    // 숲 분위기 음악 먼저, 그다음 크리스마스 캐럴
-    const order = ['bowl', 'sunlight', 'chime', 'jingle', 'silent', 'joy', 'wish', 'deck'];
-    const carolSet = { jingle: 1, silent: 1, joy: 1, wish: 1, deck: 1 };
-    order.forEach((k) => {
-      if (!Music.TRACKS[k]) return;
-      opts.push([k, icons[k] || '🎵', Music.TRACKS[k].name, carolSet[k] ? '크리스마스 캐럴' : '잔잔한 숲 음악']);
-    });
+    ['bach', 'satie', 'canon', 'brahms'].forEach((k) => { const tr = Music.TRACKS[k]; opts.push([k, tr.ico, tr.name, tr.sub]); });
     const cur = musicChoice;
     opts.forEach(([key, ico, name, sub]) => {
       const b = el('button', 'music-opt' + (key === cur ? ' on' : ''),
@@ -3203,6 +3474,7 @@
     openModal('musicModal');
   }
   let musicChoice = store.get('ms_music', 'off') || 'off';
+  if (musicChoice !== 'off' && musicChoice !== 'forest' && !Music.TRACKS[musicChoice]) { musicChoice = 'off'; store.set('ms_music', 'off'); }
   function chooseMusic(key) {
     musicChoice = key; store.set('ms_music', key);
     if (key === 'forest') {
@@ -3920,8 +4192,9 @@
   }
 
   /* ===================== 명언 계단 ===================== */
-  const STEPS = 108, SDX = 50, SDY = 46;
-  const sg = { dirs: [], cols: [], cur: 0, busy: false, miss: 0, level: 0 };
+  // 무한 계단: 108칸마다 하늘이 바뀌고, 끝없이 이어져요
+  const SEG = 108, SDX = 50, SDY = 46;
+  const sg = { dirs: [0], cols: [0], cur: 0, busy: false, miss: 0, level: 0, built: -1 };
   const STAIR_PALETTES = [
     { name: '새벽에서 아침', P: [[[43, 59, 102], [106, 127, 168], [184, 198, 217]], [[247, 170, 160], [252, 206, 170], [255, 232, 200]], [[134, 196, 238], [190, 226, 247], [240, 248, 236]]] },
     { name: '깊은 숲', P: [[[28, 50, 44], [52, 92, 74], [120, 160, 120]], [[70, 120, 90], [120, 170, 120], [190, 214, 170]], [[150, 196, 150], [200, 224, 180], [236, 245, 220]]] },
@@ -3930,46 +4203,59 @@
     { name: '푸른 바다', P: [[[10, 40, 70], [20, 80, 120], [90, 160, 190]], [[30, 90, 130], [70, 140, 180], [150, 200, 220]], [[120, 180, 210], [180, 220, 235], [225, 245, 250]]] },
     { name: '은하수', P: [[[20, 12, 46], [60, 36, 100], [120, 80, 170]], [[46, 30, 90], [100, 70, 150], [170, 130, 210]], [[120, 90, 180], [180, 150, 220], [225, 210, 245]]] },
   ];
+  const stairLevel = (i) => Math.floor(i / SEG);
   function applyStairSky() {
+    sg.level = stairLevel(sg.cur);
     const t = STAIR_PALETTES[sg.level % STAIR_PALETTES.length];
-    const fl = $('sgFloor'); if (fl) fl.textContent = sg.level > 0 ? (sg.level + 1) + '층 · ' + t.name : t.name;
+    const fl = $('sgFloor'); if (fl) fl.textContent = (sg.level + 1) + '층 · ' + t.name;
     stairSky(sg.cur);
   }
   const quoteBook = () => store.get('ms_quotes', []) || [];
-  function buildStairs() {
-    sg.dirs = [0]; sg.cols = [0];
-    for (let i = 1; i <= STEPS; i++) {
-      const prev = sg.cols[i - 1];
-      let d = Math.random() < (sg.dirs[i - 1] ? 0.62 : 0.5) ? (sg.dirs[i - 1] || 1) : -(sg.dirs[i - 1] || 1);
-      if (Math.abs(prev + d) > 3) d = -d;
-      sg.dirs.push(d); sg.cols.push(prev + d);
-    }
-    const box = $('sgSteps'); box.textContent = '';
-    for (let i = 0; i <= STEPS; i++) {
-      const s = el('div', 'sg-step' + (i % 10 === 0 && i > 0 ? ' ten' : '') + (i === STEPS ? ' goal' : ''));
-      s.style.left = (sg.cols[i] * SDX) + 'px'; s.style.top = (-i * SDY) + 'px';
-      if (i % 10 === 0 && i > 0) s.dataset.n = i === STEPS ? '108' : String(i);
-      if (i === STEPS) s.dataset.n = '108';
-      box.appendChild(s);
-      if (i % 10 === 0 && i > 0) {
+  function extendStairs(upto) {
+    const box = $('sgSteps');
+    for (let i = sg.built + 1; i <= upto; i++) {
+      if (i > 0 && sg.dirs.length <= i) {
+        const prev = sg.cols[i - 1];
+        let d = Math.random() < (sg.dirs[i - 1] ? 0.62 : 0.5) ? (sg.dirs[i - 1] || 1) : -(sg.dirs[i - 1] || 1);
+        if (Math.abs(prev + d) > 3) d = -d;
+        sg.dirs.push(d); sg.cols.push(prev + d);
+      }
+      const ten = i % 10 === 0 && i > 0, segEnd = i % SEG === 0 && i > 0;
+      const st = el('div', 'sg-step' + (ten ? ' ten' : '') + (segEnd ? ' goal' : ''));
+      st.dataset.i = i;
+      st.style.left = (sg.cols[i] * SDX) + 'px'; st.style.top = (-i * SDY) + 'px';
+      if (ten) st.dataset.n = String(i);
+      box.appendChild(st);
+      if (ten) {
         [-1, 1].forEach((side) => {
-          const l = el('div', 'sg-lantern');
+          const l = el('div', 'sg-lantern'); l.dataset.i = i;
           l.style.left = (sg.cols[i] * SDX + side * 62) + 'px'; l.style.top = (-i * SDY) + 'px';
           box.appendChild(l);
         });
       }
+      if (i % 7 === 3) {
+        const c = el('div', 'sg-cloud'); c.dataset.i = i;
+        c.style.width = rand(70, 160) + 'px'; c.style.left = (rand(-1, 1) * 420) + 'px'; c.style.top = (-(i + rand(0, 6)) * SDY) + 'px';
+        box.insertBefore(c, box.firstChild);
+      }
     }
-    if (STEPS % 10) { const s = box.children[STEPS]; s.classList.add('ten'); }
-    for (let i = 0; i < 16; i++) {
-      const c = el('div', 'sg-cloud');
-      c.style.width = rand(70, 160) + 'px'; c.style.left = (rand(-1, 1) * 420) + 'px'; c.style.top = (-rand(2, STEPS) * SDY) + 'px';
-      box.insertBefore(c, box.firstChild);
-    }
+    sg.built = Math.max(sg.built, upto);
+  }
+  // 아래로 멀어진 계단은 치워서 화면이 가볍게
+  function pruneStairs() {
+    const low = sg.cur - 160;
+    if (low <= 0) return;
+    $('sgSteps').querySelectorAll('[data-i]').forEach((n) => { if (+n.dataset.i < low) n.remove(); });
+  }
+  function buildStairs() {
+    sg.dirs = [0]; sg.cols = [0]; sg.built = -1;
+    $('sgSteps').textContent = '';
+    extendStairs(SEG + 40);
   }
   function stairSky(i) {
-    const t = i / STEPS;
+    const t = (i % SEG) / SEG;
     const mix = (a, b, k) => a.map((v, j) => Math.round(v + (b[j] - v) * k));
-    const P = STAIR_PALETTES[sg.level % STAIR_PALETTES.length].P;
+    const P = STAIR_PALETTES[stairLevel(i) % STAIR_PALETTES.length].P;
     const seg = t < 0.5 ? 0 : 1, k = t < 0.5 ? t / 0.5 : (t - 0.5) / 0.5;
     const c = [0, 1, 2].map((j) => mix(P[seg][j], P[seg + 1][j], k));
     $('sgSky').style.background = `linear-gradient(180deg, rgb(${c[0]}) 0%, rgb(${c[1]}) 60%, rgb(${c[2]}) 100%)`;
@@ -3982,15 +4268,14 @@
     const meEl = $('sgMe');
     meEl.style.left = x + 'px'; meEl.style.top = (y + 4) + 'px';
     $('sgStep').textContent = i;
-    $('sgBar').style.width = (i / STEPS * 100) + '%';
-    const kids = $('sgSteps').querySelectorAll('.sg-step');
-    kids.forEach((s, j) => s.classList.toggle('passed', j < i));
+    $('sgBar').style.width = ((i % SEG) / SEG * 100) + '%';
+    $('sgSteps').querySelectorAll('.sg-step').forEach((s) => s.classList.toggle('passed', +s.dataset.i < i));
+    const best = $('sgBest'); if (best) best.textContent = L('최고 ', 'Best ') + Math.max(i, store.get('ms_stair_best', 0) || 0);
     stairSky(i);
   }
   function openStair() {
-    sg.level = 0;
     buildStairs();
-    sg.cur = 0; sg.busy = false; sg.miss = 0;
+    sg.cur = 0; sg.busy = false; sg.miss = 0; sg.level = 0;
     $('sgMe').innerHTML = `<div class="flipper">${A.person(look())}</div>`;
     $('sgBookN').textContent = quoteBook().length;
     $('sgQuote').hidden = true; $('sgDone').hidden = true;
@@ -4009,18 +4294,27 @@
     const btn = dir < 0 ? $('sgLeft') : $('sgRight');
     btn.classList.add('press'); setTimeout(() => btn.classList.remove('press'), 120);
     const meEl = $('sgMe');
-    if (sg.cur >= STEPS) return;
+    if (sg.cur + 40 > sg.built) extendStairs(sg.built + SEG);
     if (sg.dirs[sg.cur + 1] !== dir) { fallStair(); return; }
     sg.cur++;
     meEl.querySelector('.flipper').style.transform = dir < 0 ? 'scaleX(-1)' : '';
     meEl.classList.remove('step'); void meEl.offsetWidth; meEl.classList.add('step');
     Sound.step(sg.cur);
+    if (sg.cur % 20 === 0) pruneStairs();
     stairCamera();
     if (sg.cur > (store.get('ms_stair_best', 0) || 0)) store.set('ms_stair_best', sg.cur);
-    if (sg.cur === STEPS) { setTimeout(stairDone, 350); return; }
-    if (sg.cur % 10 === 0) { setTimeout(() => showQuote(sg.cur), 260); }
+    if (sg.cur % SEG === 0) stairMilestone();
+    if (sg.cur % 10 === 0) { setTimeout(() => showQuote(sg.cur), sg.cur % SEG === 0 ? 900 : 260); }
     else if (sg.cur % 10 === 7) $('sgTip').textContent = '조금만 더 가면 말 한마디가 기다려요';
     else if (sg.cur % 10 === 1) $('sgTip').textContent = '좋아요, 한 칸씩 천천히';
+  }
+  // 108칸마다: 새 하늘이 열리고 선물을 받지만, 계단은 계속 이어져요
+  function stairMilestone() {
+    const add = earn('stairDone');
+    applyStairSky();
+    const n = sg.cur / SEG;
+    toast('🎉 ' + L(n + '번째 108계단을 지났어요! 새 하늘이 열렸어요. 계속 올라가요', 'You passed 108 stairs ×' + n + '! A new sky opened — keep climbing') + (add ? ' · 🪙' + add : ''), 3600);
+    Sound.chime(); sparkle();
   }
   // 발을 헛디디면 아래 쉼 지점(10칸 단위)까지 미끄러져 떨어져요
   function fallStair() {
@@ -4060,21 +4354,12 @@
     setTimeout(() => $('sgqNext').focus(), 50);
   }
   $('sgqNext').addEventListener('click', () => { $('sgQuote').hidden = true; sg.busy = false; $('sgTip').textContent = '다음 10칸도 천천히 올라가요'; });
-  function stairDone() {
-    sg.busy = true;
-    const add = earn('stairDone');
-    const next = STAIR_PALETTES[(sg.level + 1) % STAIR_PALETTES.length];
-    $('sgDoneCoin').textContent = (add ? '🪙 +' + add + ' 완주 선물 · ' : '') + (sg.level + 1) + '번째 108계단 완주! 🎉';
-    const nb = $('sgNext'); if (nb) nb.textContent = '⬆ 다음 108계단 (' + next.name + ')';
-    $('sgDone').hidden = false;
-    Sound.chime(); sparkle();
-  }
+  // (예전 완주 창 버튼과 시험용) 다음 108칸 시작점으로 건너뛰기
   function nextFloor() {
-    sg.level++;
-    buildStairs();
-    sg.cur = 0; sg.busy = false; sg.miss = 0;
+    const to = (stairLevel(sg.cur) + 1) * SEG;
+    if (to + 40 > sg.built) extendStairs(to + SEG);
+    sg.cur = to; sg.busy = false;
     $('sgQuote').hidden = true; $('sgDone').hidden = true;
-    $('sgTip').textContent = ['새로운 하늘이 열렸어요. 다시 천천히 올라가요', '한 층 더! 서두르지 않아도 돼요', '여기까지 온 나를 칭찬해요. 또 한 걸음'][randInt(3)];
     applyStairSky(); stairCamera();
   }
   if ($('sgNext')) $('sgNext').addEventListener('click', nextFloor);

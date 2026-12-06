@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=26" />
+  <link rel="stylesheet" href="css/style.css?v=27" />
   <style>[hidden]{display:none !important;}</style>
   <script type="application/ld+json">
   {
@@ -172,6 +172,11 @@
       <div class="m-head"><span class="m-ico" id="csIco">🦉</span><h2 id="csName">마을 친구</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
       <p class="cs-sub" id="csSub"></p>
       <div class="cs-body" id="csBody"></div>
+      <form class="cs-input" id="csForm" autocomplete="off">
+        <input id="csText" type="text" maxlength="80" placeholder="하고 싶은 말을 적어 보세요" aria-label="하고 싶은 말" />
+        <button class="btn-primary" type="submit">보내기</button>
+      </form>
+      <p class="cs-note">🔒 대화는 저장되지 않아요 · 마을 친구는 미리 정해 둔 말로 대답해요 · 이름·연락처는 적지 않아요</p>
     </div>
   </div>
 
@@ -403,9 +408,9 @@
     <div class="modal modal-wide modal-garden" data-theme="rose">
       <div class="m-head"><span class="m-ico">🌷</span><h2>마음 꽃밭</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
       <div class="read-tabs" id="gardenTabs">
-        <button class="rtab on" data-g="mine" type="button">🌱 나의 정원</button>
+        <button class="rtab on" data-g="shared" type="button">🌷 함께 꽃밭</button>
         <button class="rtab" data-g="all" type="button">🌼 모두의 정원</button>
-        <button class="rtab" data-g="shared" type="button">🌷 함께 꽃밭</button>
+        <button class="rtab" data-g="mine" type="button">🌱 나의 정원</button>
         <button class="rtab" data-g="diary" type="button">📔 꽃 일기</button>
       </div>
 
@@ -704,7 +709,7 @@
   <div class="modal-backdrop" id="musicModal" hidden>
     <div class="modal" data-theme="mint">
       <div class="m-head"><span class="m-ico">🎵</span><h2>배경음악</h2><button class="m-x" data-close aria-label="닫기">✕</button></div>
-      <p class="modal-desc">듣고 싶은 음악을 골라요. 크리스마스 캐럴과 잔잔한 클래식이 있어요.</p>
+      <p class="modal-desc">마음이 편안해지는 잔잔한 클래식 피아노와 숲 소리가 있어요. 오래전에 만들어져 누구나 들을 수 있는 곡들이에요.</p>
       <div class="music-list" id="musicList"></div>
     </div>
   </div>
@@ -730,7 +735,7 @@
     <div class="sg-world" id="sgWorld"><div class="sg-steps" id="sgSteps"></div><div class="sg-me" id="sgMe"></div></div>
     <div class="sg-hud">
       <button class="sg-btn" id="sgExit">↩ 내려가기</button>
-      <div class="sg-count"><b id="sgStep">0</b><small>/ 108</small><em id="sgFloor">새벽에서 아침</em></div>
+      <div class="sg-count"><b id="sgStep">0</b><small id="sgBest">최고 0</small><em id="sgFloor">새벽에서 아침</em></div>
       <button class="sg-btn" id="sgBook">📜 <span id="sgBookN">0</span></button>
     </div>
     <div class="sg-progress"><i id="sgBar"></i></div>
@@ -810,13 +815,13 @@
     <button class="awe-x" id="aweX" type="button" aria-label="닫기">✕</button>
   </div>
 
-  <script src="js/i18n.js?v=26"></script>
-  <script src="js/config.js?v=26"></script>
-  <script src="js/badwords.js?v=26"></script>
-  <script src="js/quotes.js?v=26"></script>
-  <script src="js/calm.js?v=26"></script>
-  <script src="js/i18n-en.js?v=26"></script>
-  <script src="js/art.js?v=26"></script>
-  <script src="js/app.js?v=26"></script>
+  <script src="js/i18n.js?v=27"></script>
+  <script src="js/config.js?v=27"></script>
+  <script src="js/badwords.js?v=27"></script>
+  <script src="js/quotes.js?v=27"></script>
+  <script src="js/calm.js?v=27"></script>
+  <script src="js/i18n-en.js?v=27"></script>
+  <script src="js/art.js?v=27"></script>
+  <script src="js/app.js?v=27"></script>
 </body>
 </html>

@@ -1720,3 +1720,69 @@ body.t-night .moon-glow { opacity: var(--mglow, 1); }
   .awe-moon span { transform: none; }
   .awe-cap { bottom: 58px; font-size: .8rem; }
 }
+
+/* ===== v27 — 안개를 걷고 선명하게 ===== */
+.horizon-fog { opacity: .22; }
+body.t-night .horizon-fog { opacity: .32; }
+.cloud { filter: blur(3px); }
+.far-mtn { opacity: .72; }
+body.t-night .far-mtn { opacity: .42; }
+.fest-glow { opacity: .45; }
+.fest-bokeh { opacity: .6; }
+body.se-winter.t-day { --sky1: #2f86e0; --sky2: #5fb0ef; --sky3: #a9d6f7; }
+body.se-winter:not(.t-night) .season-wash { background: none; }
+body.se-winter:not(.t-night) .hill-3 { background: #c4d9f0 !important; opacity: 1; }
+body.se-winter:not(.t-night) .hill-2 { background: #aec8e8 !important; }
+body.se-winter:not(.t-night) .treeline .tree::before { filter: saturate(1.15) brightness(.92); }
+body.se-winter:not(.t-night) .ground { background: linear-gradient(180deg, #ffffff 0%, #f1f6fc 45%, #dbe7f5 100%) !important; box-shadow: inset 0 14px 22px -14px rgba(90, 130, 190, .35); }
+body.se-spring .season-wash { opacity: .55; }
+body.se-winter .ground, body.se-winter .hill { filter: none; }
+
+/* ===== v27 — 마을 친구들 (눈에 잘 띄게) ===== */
+.talker { cursor: pointer; }
+.talker .talk-label { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 11px 5px; border-radius: 14px; background: #fffaf0; border: 2px solid var(--rc, #e5c68e); box-shadow: 0 4px 12px rgba(80, 60, 30, .2); line-height: 1.15; }
+.talker .talk-label b { font-family: Jua, sans-serif; font-weight: 400; font-size: .9rem; color: #4a3b2a; white-space: nowrap; }
+.talker .talk-label small { font-size: .66rem; color: #8a7558; white-space: nowrap; }
+.resident.talker .p-label { bottom: 82px; }
+.human-npc .p-label.talk-label { bottom: 118px; }
+.talk-mark { position: absolute; left: 50%; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; display: grid; place-items: center; font-size: 1.05rem; background: #fff; box-shadow: 0 4px 12px rgba(60, 50, 30, .25), 0 0 0 3px var(--rc, #f1d39b); animation: talkBob 1.6s ease-in-out infinite; pointer-events: none; z-index: 2; }
+.resident.talker .talk-mark { bottom: 128px; }
+.human-npc .talk-mark { bottom: 164px; }
+@keyframes talkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.res-ring { position: absolute; left: 50%; bottom: -10px; width: 74px; height: 18px; margin-left: -37px; border-radius: 50%; border: 2.5px solid var(--rc, #f1d39b); opacity: .8; animation: ringPulse 2.2s ease-out infinite; pointer-events: none; z-index: -1; }
+@keyframes ringPulse { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+.resident.talker { width: 86px; height: 104px; margin: -96px 0 0 -43px; }
+.resident.talker .res-body { width: 70px; height: 70px; background: radial-gradient(circle at 40% 35%, #fff, var(--rc, #e9d3a8)); box-shadow: 0 6px 14px rgba(80, 60, 30, .25), 0 0 0 3px #fff; }
+.resident.talker .res-face { font-size: 2.5rem; }
+.talker:hover .talk-mark { animation-duration: .7s; }
+.talker .bubble.talk-bubble { background: #fffef7; border: 2px solid var(--rc, #f1d39b); font-weight: 700; }
+body.t-night .talker .talk-label { background: #2e3658; border-color: var(--rc); }
+body.t-night .talker .talk-label b { color: #f3f1ff; }
+body.t-night .talker .talk-label small { color: #c9cde6; }
+@media (max-width: 560px) {
+  .talker .talk-label b { font-size: .82rem; }
+  .talker .talk-label small { font-size: .6rem; }
+  .talk-mark { width: 28px; height: 28px; margin-left: -14px; font-size: .9rem; }
+}
+body.wide-view .talker .talk-label { transform: translateX(-50%) scale(1.25); transform-origin: 50% 100%; }
+
+/* 이야기 창: 적어서 보내기 */
+.cs-input { display: flex; gap: 8px; margin-top: 10px; }
+.cs-input input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 14px; border: 1.5px solid #e2d8c2; background: #fffdf8; font-size: .95rem; font-family: inherit; }
+.cs-input input:focus { outline: none; border-color: #b9cfa6; box-shadow: 0 0 0 3px rgba(150, 190, 130, .25); }
+.cs-input button { padding: 10px 16px; white-space: nowrap; }
+.cs-note { margin: 8px 0 0; font-size: .7rem; color: #9a8b70; text-align: center; line-height: 1.5; }
+.cs-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
+.cs-dots i { width: 7px; height: 7px; border-radius: 50%; background: #c9bfa9; animation: csDot 1s ease-in-out infinite; }
+.cs-dots i:nth-child(2) { animation-delay: .15s; }
+.cs-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes csDot { 0%, 100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(-4px); opacity: 1; } }
+.cs-row.npc .cs-bubble { white-space: pre-line; }
+.cs-opts { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+.cs-opt { padding: 8px 12px; font-size: .84rem; }
+/* 모두의 꽃밭 (숲 화면) */
+#gardenBed .gflower { width: 26px; height: 36px; margin: -36px 0 0 -13px; pointer-events: auto; cursor: pointer; }
+.bed-sign { position: absolute; transform: translate(-100%, -100%); z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 12px; border: 2px solid #f2b7c8; border-radius: 14px; background: #fff8fa; box-shadow: 0 4px 12px rgba(160, 80, 110, .2); cursor: pointer; pointer-events: auto; font-family: inherit; }
+.bed-sign b { font-family: Jua, sans-serif; font-weight: 400; font-size: .86rem; color: #a2486a; white-space: nowrap; }
+.bed-sign small { font-size: .66rem; color: #8e6a77; white-space: nowrap; }
+.bed-sign::after { content: ''; position: absolute; left: 50%; bottom: -16px; width: 4px; height: 14px; margin-left: -2px; background: #b98a63; border-radius: 2px; }

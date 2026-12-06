@@ -594,6 +594,11 @@
     /* ---------- v26 ---------- */
     "🌙 삭 (달이 숨었어요)": "🌙 New moon", "🌙 초승달": "🌙 Waxing crescent", "🌙 상현달": "🌙 First quarter", "🌙 차오르는 달": "🌙 Waxing gibbous",
     "🌙 보름달": "🌙 Full moon", "🌙 기우는 달": "🌙 Waning gibbous", "🌙 하현달": "🌙 Last quarter", "🌙 그믐달": "🌙 Waning crescent",
+    /* ---------- v27 ---------- */
+    "108계단 지나기": "Pass 108 stairs", "명언 계단은 끝없이 이어져요. 어디까지 오를까요?": "The Wisdom Stairs never end. How high will you go?",
+    "마음이 편안해지는 잔잔한 클래식 피아노와 숲 소리가 있어요. 오래전에 만들어져 누구나 들을 수 있는 곡들이에요.": "Calm classical piano and forest sounds. These pieces are old enough that anyone can enjoy them freely.",
+    "하고 싶은 말을 적어 보세요": "Type what you want to say", "하고 싶은 말": "What you want to say", "보내기": "Send",
+    "🔒 대화는 저장되지 않아요 · 마을 친구는 미리 정해 둔 말로 대답해요 · 이름·연락처는 적지 않아요": "🔒 Chats aren’t saved · village friends answer with pre-written replies · don’t share names or contact info",
     /* ---------- 서버 안내 ---------- */
     "고칠 수 없는 글이에요.": "This post can't be edited.",
     "고칠 수 없는 링크예요.": "This link can't be edited.",
@@ -776,6 +781,7 @@
     [/^(\d+)번째 108계단 완주!$/, function (m) { return '108 Stairs finished — #' + m[1] + '!'; }],
     [/^다음 108계단 \((.+)\)$/, function (m, t) { return 'Next 108 Stairs (' + t(m[1]) + ')'; }],
     [/^계단에서 모은 말 (\d+) \/ (\d+)$/, function (m) { return 'Words collected ' + m[1] + ' / ' + m[2]; }],
+    [/^최고 (\d+)$/, function (m) { return 'Best ' + m[1]; }],
     [/^최고 (\d+)칸$/, function (m) { return 'Best ' + pl(m[1], 'step', 'steps'); }],
     [/^별 (\d+)개$/, function (m) { return pl(m[1], 'star', 'stars'); }],
     [/^(\d+)번 색$/, function (m) { return 'Color ' + m[1]; }],

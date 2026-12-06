@@ -143,7 +143,7 @@
     return list.filter((v, i) => list.indexOf(v) === i);
   }
   function person(p) {
-    const sk = pick(SKIN, p.s), hc = pick(HAIR, p.h), oc = pick(OUTFIT, p.o);
+    const sk = pick(SKIN, p.s), hc = p.hcol || pick(HAIR, p.h), oc = pick(OUTFIT, p.o);
     const st = p.hs | 0;
     const worn = wornList(p);
     const backHead = worn.filter((id) => id === 6 || id === 7 || id === 13);
