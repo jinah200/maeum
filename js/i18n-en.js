@@ -8,6 +8,7 @@
   if (!I || !I.en) return;
 
   var D = {
+    "온라인 마음쉼터는 초등학생과 선생님이 잠시 들어와 마음을 쉬어 가는 숲속 공간이에요. 숨 쉬는 나무에서 숨을 고르고, 마음 날씨 연못에서 감정에 이름을 붙이고, 걱정 상자에 걱정을 맡기고, 염원 등불을 띄우고, 마음 꽃밭에 좋았던 일을 심어요. 모든 코너는 마음을 편안하게 하는 심리학 연구를 바탕으로 만들었어요. 바른 말, 고운 말을 쓰는 쉼터예요.": "Heart Shelter Online is a forest space where elementary students and teachers come in to rest their hearts. Breathe at the Breathing Tree, name your feelings at the Mood Pond, leave worries in the Worry Box, float wish lanterns, and plant good things in the heart garden. Every corner is based on psychology research about calming the mind. It is a shelter for kind, respectful words.",
     /* ---------- 이름 · 장소 ---------- */
     "마음쉼터": "Heart Shelter",
     "온라인 마음쉼터": "Heart Shelter Online",

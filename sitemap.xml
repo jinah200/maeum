@@ -4,7 +4,8 @@
     <loc>https://jinah200.github.io/maeum/</loc>
     <xhtml:link rel="alternate" hreflang="ko" href="https://jinah200.github.io/maeum/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://jinah200.github.io/maeum/en/" />
-    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="nan-TW" href="https://jinah200.github.io/maeum/tw/" />
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>

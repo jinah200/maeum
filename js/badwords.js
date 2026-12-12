@@ -8,14 +8,15 @@
     '시발', '씨발', '씨빨', '시팔', '씨팔', '개새끼', '새끼', '개색', '병신', '지랄', '좆', '존나',
     '닥쳐', '꺼져', '엿먹', '미친놈', '미친년', '등신', '애미', '애비', '창녀', '걸레', '강간',
     '자살해', '죽어버려', '꺼지라', '싸가지', '쓰레기같', '찐따', '장애인같', '느금',
+    '幹你娘', '幹恁娘', '操你', '靠北', '靠杯', '白痴', '白癡', '智障', '賤人', '婊子', '雞掰', '機掰', '三小', '肏', '去死', '你去死', '王八蛋', '垃圾人', '廢物', '低能',
     'fuck', 'shit', 'bitch', 'asshole', 'bastard', 'cunt', 'slut', 'whore', 'retard', 'faggot', 'nigg', 'dickhead', 'killyourself',
   ];
   // 자음만 이어 쓴 욕설 (ㅅㅂ 등) — 자음만 쓴 부분에서만 찾아서 '수박'·'자랑' 같은 낱말은 막지 않아요
   const BAD_CHO = ['ㅅㅂ', 'ㅄ', 'ㅂㅅ', 'ㅆㅂ', 'ㅈㄹ', 'ㄷㅊ', 'ㄱㅅㄲ', 'ㅈㄴ', 'ㅁㅊ'];
 
-  const PHONE_RE = /(01[016789])[-\s.]?\d{3,4}[-\s.]?\d{4}/;
+  const PHONE_RE = /(01[016789])[-\s.]?\d{3,4}[-\s.]?\d{4}|09\d{2}[-\s.]?\d{3}[-\s.]?\d{3}/;
   const DIGIT_RUN_RE = /\d{8,}/;
-  const LINK_RE = /(https?:\/\/|www\.|\.com\b|\.co\.kr|\.kr\/|\.net\b|\.io\b)/i;
+  const LINK_RE = /(https?:\/\/|www\.|\.com\b|\.co\.kr|\.kr\/|\.net\b|\.io\b|\.tw\b)/i;
   const MAIL_RE = /[a-z0-9._-]+@[a-z0-9.-]+/i;
 
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -25,7 +26,7 @@
   function normalize(text) {
     return String(text).toLowerCase()
       .replace(/\s+/g, '')
-      .replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g, '')
+      .replace(/[^0-9a-z가-힣ㄱ-ㅎ\u3400-\u9fff]/g, '')
       .replace(/(.)\1{2,}/g, '$1$1')
       .replace(/[1!|]/g, 'ㅣ')
       .replace(/0/g, 'ㅇ');

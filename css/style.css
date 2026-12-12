@@ -1824,3 +1824,32 @@ body.t-night .sky-clock b { color: #fff; }
 /* 낮의 달은 슬로건에 가리지 않게 오른쪽 하늘로 */
 body:not(.t-night) .moon { left: 84%; top: 27%; }
 @media (max-width: 560px) { body:not(.t-night) .moon { left: 86%; top: 31%; } #gardenBed .gflower { width: 30px; height: 42px; margin: -42px 0 0 -15px; } }
+
+/* ===== v29 · 세 언어 고르기 ===== */
+.lang-menu { position: fixed; z-index: 9000; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: #fffef8; border: 1.5px solid #e3dcc4; border-radius: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+.lang-menu[hidden] { display: none; }
+.lang-menu button { min-width: 108px; padding: 8px 14px; border: 0; border-radius: 10px; background: transparent; color: #3b4a3f; font-family: Jua, sans-serif; font-size: .95rem; text-align: left; cursor: pointer; }
+.lang-menu button:hover { background: #f1f7ea; }
+.lang-menu button.on { background: #e6f3dc; color: #2f5a2a; }
+.lang-menu button.on::before { content: "✓ "; }
+.intro-langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -4px auto 8px; }
+.intro-langs .intro-lang { display: inline-block; margin: 0; }
+.intro-lang.on { background: #e1f1d4; border-color: #9fc78c; color: #2f5a2a; }
+html[lang="nan-Hant-TW"] body { font-family: Jua, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+
+/* ===== v29 · 이슬콩 친구 (창작 캐릭터) ===== */
+.dewbean { position: absolute; left: 0; top: 0; width: 36px; height: 36px; margin: -34px 0 0 -18px; cursor: pointer; pointer-events: auto; }
+.dewbean .dew-body { width: 100%; height: 100%; transform-origin: 50% 100%; animation: dewIdle 2.4s ease-in-out infinite; animation-delay: var(--hop-delay, 0s); }
+.dewbean .dew-body svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dewbean.flip .dew-body svg { transform: scaleX(-1); }
+.dewbean.walk .dew-body { animation: dewHop .42s ease-in-out infinite; animation-delay: var(--hop-delay, 0s); }
+.dewbean.pop .dew-body { animation: dewPop .85s cubic-bezier(.3,1.6,.5,1) both; }
+.dewbean.cheer .dew-body { animation: dewCheer .6s ease both; }
+.dewbean.splash::after { content: "💧"; position: absolute; left: 50%; top: -18px; font-size: 14px; transform: translateX(-50%); animation: dewDrop 1.1s ease both; pointer-events: none; }
+.dewbean .bubble { position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); width: max-content; max-width: 160px; font-size: 12px; line-height: 1.35; background: #f4fbff; color: var(--ink); padding: 5px 10px; border-radius: 12px; border: 1.5px solid #bfe0ee; box-shadow: 0 4px 10px rgba(0,0,0,.12); pointer-events: none; animation: pop .25s ease; }
+@keyframes dewIdle { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.05, .95); } }
+@keyframes dewHop { 0%, 100% { transform: translateY(0) scale(1.04, .96); } 50% { transform: translateY(-7px) scale(.96, 1.05); } }
+@keyframes dewPop { 0% { transform: translateY(18px) scale(.2, .2); opacity: 0; } 55% { transform: translateY(-16px) scale(1.1, .92); opacity: 1; } 100% { transform: none; } }
+@keyframes dewCheer { 0% { transform: none; } 35% { transform: translateY(-12px) rotate(-8deg); } 70% { transform: translateY(-4px) rotate(6deg); } 100% { transform: none; } }
+@keyframes dewDrop { 0% { opacity: 0; transform: translate(-50%, -10px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 14px); } }
+@media (prefers-reduced-motion: reduce) { .dewbean .dew-body { animation: none !important; } }

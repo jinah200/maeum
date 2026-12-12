@@ -14,8 +14,9 @@
   const sheetMode = !!cfg.APPS_SCRIPT_URL;
   const $ = (id) => document.getElementById(id);
   // 언어: 영어일 때 L(한국어, English) 는 English 를, TR() 은 사전 번역을 돌려줘요
-  const I18 = window.I18N || { en: false, L: (k) => k, tr: (k) => k };
-  const L = (ko, en) => I18.L(ko, en);
+  const I18 = window.I18N || { en: false, nan: false, tx: false, loc: 'ko-KR', L: (k) => k, tr: (k) => k };
+  const L = (ko, en, nan) => I18.L(ko, en, nan);
+  const NSEP = I18.nan ? '' : ' ';
   const TR = (s) => I18.tr(s);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -72,7 +73,7 @@
   }
   const LOOK_N = { a: ADJ.length, b: NOUN.length, s: A.SKIN.length, h: A.HAIR.length, hs: A.STYLE_NAMES.length, o: A.OUTFIT.length, ot: A.TYPE_NAMES.length };
   const randomProfile = () => ({ a: randInt(ADJ.length), b: randInt(NOUN.length), s: randInt(3), h: randInt(A.HAIR.length), hs: randInt(6), o: randInt(A.OUTFIT.length), ot: randInt(4) });
-  const nameOf = (p) => (p && typeof p.nm === 'string' && p.nm.trim()) ? p.nm.trim() : (ADJ[p.a] + ' ' + NOUN[p.b]);
+  const nameOf = (p) => (p && typeof p.nm === 'string' && p.nm.trim()) ? p.nm.trim() : (ADJ[p.a] + NSEP + NOUN[p.b]);
   function validProfile(p) {
     if (!p || typeof p !== 'object') return null;
     const out = {};
@@ -1001,8 +1002,8 @@
   }
   function renderBadge() {
     const parts = [];
-    if (sheetMode && presenceOk) parts.push(L('지금 <b>' + Number(online) + '</b>명 함께', '<b>' + Number(online) + '</b> here now'));
-    if (visitsToday) parts.push(L('오늘 ' + Number(visitsToday) + '명 다녀감', Number(visitsToday) + ' visited today'));
+    if (sheetMode && presenceOk) parts.push(L('지금 <b>' + Number(online) + '</b>명 함께', '<b>' + Number(online) + '</b> here now', '這馬 <b>' + Number(online) + '</b> 人做伙'));
+    if (visitsToday) parts.push(L('오늘 ' + Number(visitsToday) + '명 다녀감', Number(visitsToday) + ' visited today', '今仔日 ' + Number(visitsToday) + ' 人來過'));
     $('visitorBadge').innerHTML = parts.length ? parts.join(' · ') : L('오늘도 숲이 열려 있어요', 'The forest is open today');
   }
   function renderDockSubs() {
@@ -1077,7 +1078,7 @@
     const total = state.flowers.length + state.thanks.length;
     const sign = el('button', 'bed-sign');
     sign.type = 'button';
-    sign.innerHTML = '<b>🌷 ' + esc(L('모두의 꽃밭', 'Everyone’s flowerbed')) + '</b><small>' + esc(L('모두가 피운 꽃 ' + total + '송이' + (mine.length ? ' · 내 꽃 ' + mine.length + '송이' : '') + ' · 눌러서 보기', total + ' flowers' + (mine.length ? ' · ' + mine.length + ' mine' : '') + ' · tap to see')) + '</small>';
+    sign.innerHTML = '<b>🌷 ' + esc(L('모두의 꽃밭', 'Everyone’s flowerbed')) + '</b><small>' + esc(L('모두가 피운 꽃 ' + total + '송이' + (mine.length ? ' · 내 꽃 ' + mine.length + '송이' : '') + ' · 눌러서 보기', total + ' flowers' + (mine.length ? ' · ' + mine.length + ' mine' : '') + ' · tap to see', '逐家開的花 ' + total + ' 蕊' + (mine.length ? ' · 我的花 ' + mine.length + ' 蕊' : '') + ' · 揤落去看')) + '</small>';
     sign.style.left = (g.x - W0 / 2 - 20 * lmScale).toFixed(0) + 'px';
     sign.style.top = (bandTop - 22 * lmScale).toFixed(0) + 'px';
     bed.appendChild(sign);
@@ -1369,6 +1370,7 @@
     updatePet(me, me.facing, dt, now);
     if (npc.el) placeAt(npc.el, npc.x, npc.d, 0.95);
     updateResidents(dt);
+    updateDew(dt, now);
     if (me.e && Date.now() > me.emoUntil) { me.e = 0; me.hf = ''; }
   }
   function updateCamera(dt) {
@@ -1426,7 +1428,7 @@
     // 들어가기 버튼: 쉼터 근처 + 모달 없음 + 인사 바가 안 떠 있을 때만 (버튼 겹침 방지)
     $('enterBtn').hidden = !(nearZone && !open && $('interact').hidden);
     $('talkBtn').hidden = !(nearRes && !nearZone && !open && $('interact').hidden);
-    if (nearRes && !$('talkBtn').hidden) $('talkBtnName').textContent = '💬 ' + nearRes.name + L('와 이야기', '');
+    if (nearRes && !$('talkBtn').hidden) $('talkBtnName').textContent = '💬 ' + nearRes.name + L('와 이야기', '', ' 開講');
     $('giftBtn').hidden = !(nearGift && !nearZone && !nearRes && !open && $('interact').hidden);
   }
 
@@ -1511,9 +1513,9 @@
     { id: 'byeoli', human: true, x: 5910, d: 0.14, range: [5850, 5990], speed: 18, emoji: '🔭', color: '#8fb8e3',
       name: L('별이', 'Byeoli'), role: L('별을 좋아하는 아이', 'Star lover'),
       look: { s: 0, h: 7, hs: 3, o: 0, ot: 0, worn: [10] },
-      hi: () => L('안녕! 나는 별이에요. 오늘 달은 ' + moonInfo().name + '이래요! 같이 하늘 이야기할래요?', 'Hi! I’m Byeoli. Tonight’s moon is a ' + moonInfo().name + '! Want to talk about the sky?'),
+      hi: () => L('안녕! 나는 별이에요. 오늘 달은 ' + moonInfo().name + '이래요! 같이 하늘 이야기할래요?', 'Hi! I’m Byeoli. Tonight’s moon is a ' + moonInfo().name + '! Want to talk about the sky?', '你好！我是星仔。今仔日的月娘是「' + moonInfo().name + '」！欲做伙講天頂的故事無？'),
       who: L('나는 별이에요. 별자리랑 달 이야기를 제일 좋아해요.', 'I’m Byeoli. I love stars, constellations and the moon.'),
-      doing: () => L('망원경으로 하늘을 보고 있었어요. 오늘 달은 ' + moonInfo().name + '이에요!', 'I was looking at the sky. Tonight’s moon is a ' + moonInfo().name + '!'),
+      doing: () => L('망원경으로 하늘을 보고 있었어요. 오늘 달은 ' + moonInfo().name + '이에요!', 'I was looking at the sky. Tonight’s moon is a ' + moonInfo().name + '!', '我拄才用望遠鏡咧看天。今仔日的月娘是「' + moonInfo().name + '」！'),
       greet: [L('오늘 달 모양 알아요? 💬', 'Know tonight’s moon? 💬'), L('같이 별 볼래요?', 'Stargaze with me?')], pre: ['', ''] },
   ];
   const val = (v) => (typeof v === 'function' ? v() : v);
@@ -1551,8 +1553,39 @@
     ['yes', /^(응|어|네|넹|그래|좋아|웅|yes|yeah|yep|ok|sure)[.!~ ]*$/i],
     ['no', /^(아니|아뇨|싫어|no|nope)[.!~ ]*$/i],
   ];
+  // 台語·華語 낱말 단서 (타이완에서 온 친구들)
+  const INTENTS_ZH = {
+    crisis: /(想死|欲死|去死|自殺|自殘|傷害自己|割手|活袂落去|活不下去|不想活|毋想活|消失)/,
+    harm: /(拍我|打我|予人拍|被打|霸凌|欺負|蝦人|排擠|笑我|家暴|虐待)/,
+    poem: /(童詩|唸詩|念詩|故事)/,
+    joke: /(笑話|好笑|謎猜|猜謎|謎語|膨風)/,
+    moon: /(月娘|月亮|月光|星座|天星|星星|天頂|天空)/,
+    test: /(考試|小考|月考|比賽|報告|緊張|驚惶)/,
+    friend: /(冤家|吵架|朋友|同學|絕交)/,
+    family: /(阿母|媽媽|阿爸|爸爸|爸母|小弟|小妹|阿兄|阿姊|阿公|阿媽|家人|厝裡)/,
+    study: /(讀冊|功課|作業|補習|成績|數學)/,
+    sleep: /(睏袂去|睡不著|失眠|歹夢|惡夢|愛睏)/,
+    sad: /(傷心|難過|艱苦|鬱卒|想欲哭|哭|目屎|心酸)/,
+    angry: /(受氣|生氣|氣死|火大|冤枉|討厭|煩)/,
+    worry: /(煩惱|擔心|驚|害怕|不安|怕)/,
+    lonely: /(孤單|寂寞|一个人|一個人|無朋友|沒朋友)/,
+    tired: /(忝|累|疲勞|無力|沒力)/,
+    bored: /(無聊|無趣)/,
+    recommend: /(推薦|去佗位|去哪|欲做啥|要做什麼)/,
+    proud: /(做到矣|成功|第一名|得獎|呵咾|稱讚)/,
+    happy: /(歡喜|開心|快樂|高興|爽|好耍|好玩|讚)/,
+    loveyou: /(愛你|佮意你|喜歡你)/,
+    who: /(你是啥人|你是誰|你叫啥|你的名)/,
+    doing: /(咧創啥|在做什麼|做啥物)/,
+    bye: /(再會|再見|拜拜|慢行|晚安)/,
+    thanks: /(多謝|感謝|謝謝|勞力)/,
+    greet: /^(你好|哈囉|嗨|早安|您好)/,
+    ok: /(無要緊|普通|還好|沒事|馬馬虎虎)/,
+    yes: /^(好|著|是|嗯|會|要|欲)[.!~ 。！]*$/,
+    no: /^(毋|無|不要|毋愛|沒有|不)[.!~ 。！]*$/,
+  };
   function intentOf(text) {
-    for (const [k, re] of INTENTS) if (re.test(text)) return k;
+    for (const [k, re] of INTENTS) if (re.test(text) || (INTENTS_ZH[k] && INTENTS_ZH[k].test(text))) return k;
     for (const [id, re] of ZONE_RE) if (re.test(text)) return 'zone:' + id;
     return 'other';
   }
@@ -1707,10 +1740,10 @@
     let say = '', opts = null;
     if (k === 'poem') {
       const p = pickOne(CALM.POEMS || [{ t: '숨', b: '' }]);
-      say = L('동시 한 편 들려줄게요.\n\n「' + p.t + '」\n' + p.b, 'Here’s a poem for you.\n\n“' + p.t + '”\n' + p.b);
+      say = L('동시 한 편 들려줄게요.\n\n「' + p.t + '」\n' + p.b, 'Here’s a poem for you.\n\n“' + p.t + '”\n' + p.b, '唸一首童詩予你聽。\n\n「' + p.t + '」\n' + p.b);
       opts = [goAction(['reading', L('마음 글밭에서 더 읽기', 'Read more in the Reading Nook')])];
     } else if (k === 'joke') { say = pickOne(JOKES) + ' ' + L('조금 웃었어요? 😊', 'Did that make you smile? 😊'); }
-    else if (k === 'moon') { const m = moonInfo(); say = L('오늘 달은 ' + m.name + '이에요. 별빛 언덕에서 ‘하늘 올려다보기’를 하면 이번 달 별자리도 볼 수 있어요.', 'Tonight’s moon is a ' + m.name + '. Try “Look up at the sky” on Starlight Hill to see this month’s constellations.'); opts = [goAction(['tool:awe', L('하늘 올려다보기', 'Look up at the sky')])]; }
+    else if (k === 'moon') { const m = moonInfo(); say = L('오늘 달은 ' + m.name + '이에요. 별빛 언덕에서 ‘하늘 올려다보기’를 하면 이번 달 별자리도 볼 수 있어요.', 'Tonight’s moon is a ' + m.name + '. Try “Look up at the sky” on Starlight Hill to see this month’s constellations.', '今仔日的月娘是「' + m.name + '」。佇天星山崙「看天頂」，就看會著這個月的星座。'); opts = [goAction(['tool:awe', L('하늘 올려다보기', 'Look up at the sky')])]; }
     else if (k === 'who') say = val(curRes.who);
     else if (k === 'doing') { say = val(curRes.doing); if (curRes.id === 'yunseul') csLast = 'offerPoem'; }
     else if (k === 'greet') say = pre + L('반가워요! 오늘 기분은 어때요?', 'Nice to see you! How are you feeling today?');
@@ -1750,6 +1783,82 @@
       peopleEl.appendChild(e); r.el = e;
     });
   }
+  /* ===================== 이슬콩 친구들 =====================
+   * 꽃을 심으면 땅에서 쏙 나와 졸졸 따라다니는 작은 친구 (마음쉼터 창작 캐릭터)
+   * 동글동글한 이슬방울 몸 · 점 눈 · 볼터치 — 팔다리·머리 잎 없음 */
+  const DEW_MAX = 7;
+  const DEW_CHEERS = L(
+    ['같이 걸어서 좋아요!', '오늘도 잘하고 있어요', '천천히 가도 괜찮아요', '꽃이 쑥쑥 자라요', '숨 한 번 크게 쉬어요', '우리 또 꽃 심어요!', '반가워요, 친구!'],
+    ['I love walking with you!', 'You’re doing great today', 'It’s okay to go slowly', 'The flowers are growing!', 'Take one big breath', 'Let’s plant more flowers!', 'Hi there, friend!'],
+    ['佮你做伙行足歡喜！', '你今仔日嘛真讚', '寬寬仔行無要緊', '花咧大矣', '大大喘一口氣', '咱閣來種花！', '你好，朋友！']);
+  const dewTint = (hex) => {
+    const n = parseInt(String(hex).slice(1), 16), mix = (c) => Math.round(c + (255 - c) * 0.42);
+    let r = mix(n >> 16), g = mix((n >> 8) & 255), b = mix(n & 255);
+    if (r > 240 && g > 240 && b > 240) { r = 214; g = 238; b = 250; } // 흰 꽃은 맑은 하늘빛으로
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  };
+  const dewArt = (col) => '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+    '<ellipse cx="20" cy="37" rx="11" ry="2.4" fill="rgba(40,60,40,.18)"/>' +
+    '<path d="M20 5 C27 12 33 18 33 25 A13 12 0 0 1 7 25 C7 18 13 12 20 5 Z" fill="' + col + '" stroke="rgba(60,80,90,.28)" stroke-width="1.2"/>' +
+    '<ellipse cx="14.5" cy="18" rx="3" ry="4.4" fill="#fff" opacity=".75" transform="rotate(-24 14.5 18)"/>' +
+    '<circle cx="16.4" cy="26" r="1.6" fill="#3c4a52"/><circle cx="23.6" cy="26" r="1.6" fill="#3c4a52"/>' +
+    '<path d="M18.2 29.4 Q20 31 21.8 29.4" stroke="#3c4a52" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+    '<ellipse cx="13.2" cy="29.2" rx="2.2" ry="1.3" fill="#ff9fb0" opacity=".6"/><ellipse cx="26.8" cy="29.2" rx="2.2" ry="1.3" fill="#ff9fb0" opacity=".6"/></svg>';
+  let dews = [];
+  let dewMoveT = 0, dewLastX = me.x, dewLastD = me.d;
+  function saveDew() { store.set('ms_dew', dews.map((d) => d.f)); }
+  function makeDew(f, pop) {
+    const fl = A.FLOWERS[clamp(f | 0, 0, A.FLOWERS.length - 1)];
+    const e = el('div', 'dewbean' + (pop ? ' pop' : ''), '<div class="dew-body">' + dewArt(dewTint(fl.color)) + '</div>');
+    e.setAttribute('role', 'button');
+    e.setAttribute('aria-label', L('이슬콩 친구', 'Dewbean friend', '露豆仔朋友'));
+    const d = { f: f | 0, el: e, x: me.x - me.facing * (40 + dews.length * 26), d: clamp(me.d + 0.04, 0, 1), ph: Math.random() * 6 };
+    e.style.setProperty('--hop-delay', (-d.ph / 4).toFixed(2) + 's');
+    e.addEventListener('pointerdown', (ev) => {
+      ev.stopPropagation();
+      e.classList.remove('cheer'); void e.offsetWidth; e.classList.add('cheer');
+      showBubble(e, pickOne(DEW_CHEERS), 2600, 'dew-bubble'); Sound.tok();
+    });
+    peopleEl.appendChild(e);
+    if (pop) setTimeout(() => e.classList.remove('pop'), 900);
+    return d;
+  }
+  function loadDew() {
+    const saved = store.get('ms_dew', []);
+    (Array.isArray(saved) ? saved : []).slice(0, DEW_MAX).forEach((f) => dews.push(makeDew(f, false)));
+  }
+  function dewSpawn(f) {
+    if (dews.length >= DEW_MAX) { dews[0].el.remove(); dews.shift(); } // 가장 오래된 친구는 숲으로 놀러 가요
+    const d = makeDew(f, true);
+    d.x = me.x + me.facing * 30; d.d = clamp(me.d + 0.05, 0, 1);
+    dews.push(d); saveDew();
+    setTimeout(() => toast('🫧 ' + L('꽃 옆에서 이슬콩이 쏙 나왔어요! 이제 졸졸 따라다녀요', 'A dewbean popped out beside the flower! It will follow you now', '花邊仔有一粒露豆仔跳出來矣！伊會綴你行'), 3200), 600);
+  }
+  function dewWater() {
+    dews.forEach((d, i) => setTimeout(() => {
+      d.el.classList.remove('splash'); void d.el.offsetWidth; d.el.classList.add('splash');
+    }, i * 140));
+    if (dews.length) setTimeout(() => toast('💧 ' + L('이슬콩들도 함께 물을 줬어요', 'Your dewbeans helped water too', '露豆仔嘛做伙沃水'), 2400), 1300);
+  }
+  function updateDew(dt, now) {
+    if (!dews.length) return;
+    const moved = Math.abs(me.x - dewLastX) > 0.5 || Math.abs(me.d - dewLastD) > 0.0005;
+    dewLastX = me.x; dewLastD = me.d;
+    dewMoveT = moved ? 0.6 : Math.max(0, dewMoveT - dt);
+    let lx = me.x, ld = me.d;
+    dews.forEach((d, i) => {
+      const gap = i === 0 ? 50 : 26;
+      const tx = lx - me.facing * gap, td = clamp(ld + 0.025 + Math.sin(i * 1.7) * 0.02, 0, 1);
+      const k = Math.min(1, dt * (5 - i * 0.35));
+      d.x += (tx - d.x) * k; d.d += (td - d.d) * k;
+      if (Math.abs(tx - d.x) > gap * 0.9) d.x = tx - Math.sign(tx - d.x) * gap * 0.9; // 너무 뒤처지지 않게
+      d.el.classList.toggle('walk', dewMoveT > 0);
+      d.el.classList.toggle('flip', me.facing < 0);
+      placeAt(d.el, d.x, d.d, 0.9);
+      lx = d.x; ld = d.d;
+    });
+  }
+
   function updateResidents(dt) {
     const talking = !$('talkModal').hidden ? curRes : null;
     RESIDENTS.forEach((r) => {
@@ -2110,7 +2219,7 @@
   $('wlResearch').addEventListener('click', () => { hideWelcome(); openResearch(); });
 
   /* ===================== v23 · 마음 쉼 도구 (심리학 연구 바탕) ===================== */
-  const HEAVY_RE = /죽|자살|사라지고\s*싶|없어지고\s*싶|\bdie\b|\bkill\b|disappear/i;
+  const HEAVY_RE = /죽|자살|사라지고\s*싶|없어지고\s*싶|\bdie\b|\bkill\b|disappear|想死|欲死|自殺|自殘|消失/i;
   const ADULT_MSG = L('많이 힘든 마음이 느껴져요. 혼자 견디지 말고, 믿을 수 있는 어른이나 선생님께 꼭 이야기해요.',
     'It sounds really hard. Please don’t carry it alone — talk to a trusted adult or teacher.');
 
@@ -2137,7 +2246,7 @@
     const at = (ms, fn) => tkTimers.push(setTimeout(fn, ms));
     at(2600, () => {
       cloud.classList.add('named');
-      $('tkCloudText').textContent = L('나는 ‘' + text + '’라는 생각을 하고 있어요', 'I’m having the thought “' + text + '”');
+      $('tkCloudText').textContent = L('나는 ‘' + text + '’라는 생각을 하고 있어요', 'I’m having the thought “' + text + '”', '我有「' + text + '」這个想法');
       $('tkSay').textContent = L('생각 앞에 ‘나는 ~라는 생각을 하고 있어’를 붙이면, 생각과 나 사이에 작은 틈이 생겨요.',
         'Adding “I’m having the thought…” makes a little space between you and the thought.');
     });
@@ -2185,11 +2294,11 @@
     $('aweEnd').hidden = true; $('aweText').hidden = false;
     $('aweConsts').textContent = ''; $('aweCap').textContent = ''; $('aweCap').classList.remove('show');
     const mi = moonInfo(), mb = $('aweMoon');
-    mb.innerHTML = '<svg viewBox="0 0 100 100">' + moonSVG(mi.f, 44) + '</svg><span>' + L('오늘의 달 · ', 'Tonight’s moon · ') + mi.name + '</span>';
+    mb.innerHTML = '<svg viewBox="0 0 100 100">' + moonSVG(mi.f, 44) + '</svg><span>' + L('오늘의 달 · ', 'Tonight’s moon · ', '今仔日的月娘 · ') + mi.name + '</span>';
     mb.hidden = false;
     $('aweOverlay').hidden = false;
     const cs = tonightConsts(), mo = new Date().getMonth() + 1;
-    aweTimers.push(setTimeout(() => { $('aweCap').textContent = '🔭 ' + L('지금(' + mo + '월) 한국 밤하늘에서 볼 수 있는 별자리가 하나씩 떠올라요. 별자리를 누르면 이야기가 나와요.', 'Constellations you can see in Korea’s night sky this month will appear one by one. Tap one to read its story.'); $('aweCap').classList.add('show'); }, 1200));
+    aweTimers.push(setTimeout(() => { $('aweCap').textContent = '🔭 ' + L('지금(' + mo + '월) 한국 밤하늘에서 볼 수 있는 별자리가 하나씩 떠올라요. 별자리를 누르면 이야기가 나와요.', 'Constellations you can see in Korea’s night sky this month will appear one by one. Tap one to read its story.', '這馬（' + mo + '月）暗暝天頂看會著的星座，一个一个浮出來。揤星座就有故事。'); $('aweCap').classList.add('show'); }, 1200));
     cs.forEach((c, i) => aweTimers.push(setTimeout(() => showConst(c, i), (i + 1) * AWE_STEP - 1500)));
     const prog = $('aweProg'); prog.style.transition = 'none'; prog.style.width = '0%'; void prog.offsetWidth;
     prog.style.transition = 'width ' + (AWE_LINES.length * AWE_STEP / 1000) + 's linear'; prog.style.width = '100%';
@@ -2262,9 +2371,9 @@
     const c = $('skyClock'); if (!c) return;
     const d = new Date(), m = moonInfo();
     const DN = ['일', '월', '화', '수', '목', '금', '토'];
-    const time = I18.en ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
-    const date = I18.en ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }) : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DN[d.getDay()] + ')';
-    c.innerHTML = '<span class="sc-time">🕐 ' + esc(date) + ' <b>' + esc(time) + '</b></span><span class="sc-moon"><svg viewBox="0 0 100 100">' + moonSVG(m.f, 44) + '</svg>' + esc(L('오늘의 달 · ', 'Moon · ') + m.name) + '</span>';
+    const time = d.toLocaleTimeString(I18.loc || 'ko-KR', { hour: 'numeric', minute: '2-digit' });
+    const date = I18.nan ? d.toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'short' }) : I18.en ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }) : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DN[d.getDay()] + ')';
+    c.innerHTML = '<span class="sc-time">🕐 ' + esc(date) + ' <b>' + esc(time) + '</b></span><span class="sc-moon"><svg viewBox="0 0 100 100">' + moonSVG(m.f, 44) + '</svg>' + esc(L('오늘의 달 · ', 'Moon · ', '月娘 · ') + m.name) + '</span>';
     c.title = L('오늘 한국에서 보이는 달 모양이에요', 'The moon shape seen in Korea today');
   }
   renderMoon();
@@ -2343,10 +2452,10 @@
   }
   function untilText(ms) {
     const m = Math.max(1, Math.round(ms / 6e4));
-    if (m < 60) return L(m + '분 뒤에 열려요', 'Opens in ' + m + ' min');
+    if (m < 60) return L(m + '분 뒤에 열려요', 'Opens in ' + m + ' min', m + ' 分鐘後會當拍開');
     const h = Math.round(m / 60);
-    if (h < 24) return L(h + '시간 뒤에 열려요', 'Opens in ' + h + 'h');
-    return L(Math.round(h / 24) + '일 뒤에 열려요', 'Opens in ' + Math.round(h / 24) + ' days');
+    if (h < 24) return L(h + '시간 뒤에 열려요', 'Opens in ' + h + 'h', h + ' 點鐘後會當拍開');
+    return L(Math.round(h / 24) + '일 뒤에 열려요', 'Opens in ' + Math.round(h / 24) + ' days', Math.round(h / 24) + ' 工後會當拍開');
   }
   const worryReady = () => worries().filter((w) => !w.st && w.open <= Date.now());
   function renderWorry() {
@@ -2354,7 +2463,7 @@
     const all = worries(), now = Date.now();
     const done = all.filter((w) => w.st), ok = done.filter((w) => w.st === 1).length;
     $('worryStat').textContent = done.length
-      ? L('다시 열어 본 걱정 ' + done.length + '개 중 ' + ok + '개가 괜찮아졌어요.', ok + ' of ' + done.length + ' worries you reopened turned out okay.') + (ok * 2 >= done.length ? ' ' + L('걱정한 일의 많은 부분은 생각보다 괜찮게 지나가요 🌿', 'Many worries pass more gently than we expect 🌿') : '')
+      ? L('다시 열어 본 걱정 ' + done.length + '개 중 ' + ok + '개가 괜찮아졌어요.', ok + ' of ' + done.length + ' worries you reopened turned out okay.', '閣拍開的煩惱 ' + done.length + ' 个內底，有 ' + ok + ' 个無要緊矣。') + (ok * 2 >= done.length ? ' ' + L('걱정한 일의 많은 부분은 생각보다 괜찮게 지나가요 🌿', 'Many worries pass more gently than we expect 🌿') : '')
       : '';
     const ready = all.filter((w) => !w.st && w.open <= now), closed = all.filter((w) => !w.st && w.open > now);
     ready.forEach((w) => {
@@ -2452,7 +2561,7 @@
         b.addEventListener('click', doKind); card.appendChild(b);
         card.appendChild(el('p', 'kc-sub', L('작은 친절은 받는 사람과 하는 사람 모두를 행복하게 해요.', 'Small kindnesses make both people happier.')));
       } else {
-        card.appendChild(el('p', 'kc-sub', L('🌷 친절이 꽃이 되었어요. 함께 꽃밭에 한 송이 심어 봐요.', '🌷 Your kindness became a flower. Plant one in the shared flowerbed.') + (k.total > 1 ? ' · ' + L('지금까지 ' + k.total + '번', k.total + ' times so far') : '')));
+        card.appendChild(el('p', 'kc-sub', L('🌷 친절이 꽃이 되었어요. 함께 꽃밭에 한 송이 심어 봐요.', '🌷 Your kindness became a flower. Plant one in the shared flowerbed.') + (k.total > 1 ? ' · ' + L('지금까지 ' + k.total + '번', k.total + ' times so far', '到今 ' + k.total + ' 擺') : '')));
         if (!inGarden) {
           const g = el('button', 'btn-ghost kc-btn', L('🌷 꽃 심으러 가기', '🌷 Go plant a flower')); g.type = 'button';
           g.addEventListener('click', () => { closeModal('guideModal'); openGarden('shared'); });
@@ -3058,7 +3167,7 @@
     const wasFull = state.flowers.length % GARDEN_PAGE === 0 && state.flowers.length > 0;
     const f = { f: seedPick, x, y };
     state.flowers.push(f);
-    renderGarden(); renderGardenBed(); renderDockSubs(); Sound.chime(true);
+    renderGarden(); renderGardenBed(); renderDockSubs(); Sound.chime(true); dewSpawn(f.f);
     if (wasFull) toast('새 꽃밭이 열렸어요! 여기서 이어서 가꿔요 🌷', 3000);
     if (!sheetMode) { saveLocal(); return; }
     try {
@@ -3089,7 +3198,7 @@
   function mgBloomed() { return mg.plants.filter((p) => p.g >= 3).length; }
   function mgStreak() { return mg.lastWater === today() || mg.lastWater === mgYesterday() ? mg.streak | 0 : 0; }
   function mgPages() { return Math.max(1, Math.ceil((mg.plants.length + 1) / MG_PAGE)); }
-  function fmtDay(d) { const [, m, dd] = String(d).split('-'); const t = new Date(+String(d).split('-')[0], m - 1, +dd); return I18.en ? t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }) : m + '월 ' + dd + '일 (' + DAY_NAMES[t.getDay()] + ')'; }
+  function fmtDay(d) { const [, m, dd] = String(d).split('-'); const t = new Date(+String(d).split('-')[0], m - 1, +dd); return I18.nan ? t.toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'short' }) : I18.en ? t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }) : m + '월 ' + dd + '일 (' + DAY_NAMES[t.getDay()] + ')'; }
   function stageLine(p) {
     if (p.g >= 3) return STAGE_NAME[3] + ' — 좋은 기억이 꽃이 되었어요.';
     return STAGE_NAME[p.g] + ' — ' + (mg.lastWater === today() ? '내일' : '오늘') + ' 물을 주면 ' + STAGE_NEXT[p.g] + '.';
@@ -3146,7 +3255,7 @@
     const grew = [];
     let bloomed = 0;
     mg.plants.forEach((p) => { if (p.g < 3 && p.lg !== today()) { p.g++; p.lg = today(); grew.push(p.id); if (p.g === 3) bloomed++; } });
-    saveMg(); earn('water');
+    saveMg(); earn('water'); dewWater();
     const rain = $('mgRain'); rain.textContent = '';
     for (let i = 0; i < 26; i++) { const d = el('span', 'mg-drop'); d.style.left = rand(2, 98) + '%'; d.style.animationDelay = rand(0, 0.7).toFixed(2) + 's'; rain.appendChild(d); }
     Sound.chime(true);
@@ -3234,7 +3343,7 @@
     }
     mg.plants.push(p);
     while (mg.plants.length > MG_MAX) mg.plants.shift();
-    saveMg(); earn('thanks');
+    saveMg(); earn('thanks'); dewSpawn(mgSeed);
     $('mgForm').hidden = true;
     mgPage = mgPages() - 1;
     renderMine([p.id]); renderDockSubs(); Sound.chime(true);
@@ -4294,7 +4403,7 @@
     $('sgStep').textContent = i;
     $('sgBar').style.width = ((i % SEG) / SEG * 100) + '%';
     $('sgSteps').querySelectorAll('.sg-step').forEach((s) => s.classList.toggle('passed', +s.dataset.i < i));
-    const best = $('sgBest'); if (best) best.textContent = L('최고 ', 'Best ') + Math.max(i, store.get('ms_stair_best', 0) || 0);
+    const best = $('sgBest'); if (best) best.textContent = L('최고 ', 'Best ', '上懸 ') + Math.max(i, store.get('ms_stair_best', 0) || 0);
     stairSky(i);
   }
   function openStair() {
@@ -4337,7 +4446,7 @@
     const add = earn('stairDone');
     applyStairSky();
     const n = sg.cur / SEG;
-    toast('🎉 ' + L(n + '번째 108계단을 지났어요! 새 하늘이 열렸어요. 계속 올라가요', 'You passed 108 stairs ×' + n + '! A new sky opened — keep climbing') + (add ? ' · 🪙' + add : ''), 3600);
+    toast('🎉 ' + L(n + '번째 108계단을 지났어요! 새 하늘이 열렸어요. 계속 올라가요', 'You passed 108 stairs ×' + n + '! A new sky opened — keep climbing', '第 ' + n + ' 擺蹈過 108 坎！新的天開矣，繼續蹈') + (add ? ' · 🪙' + add : ''), 3600);
     Sound.chime(); sparkle();
   }
   // 발을 헛디디면 아래 쉼 지점(10칸 단위)까지 미끄러져 떨어져요
@@ -4492,7 +4601,7 @@
     const L = Object.assign({}, draft, { worn: wornArr() });
     $('introPreview').innerHTML = A.person(L);
     const ni = $('introNickInput');
-    const autoName = ADJ[draft.a] + ' ' + NOUN[draft.b];
+    const autoName = ADJ[draft.a] + NSEP + NOUN[draft.b];
     ni.placeholder = autoName;
     if (document.activeElement !== ni) ni.value = (draft.nm && draft.nm.trim()) ? draft.nm : autoName;
     const box = $('lookOpts'); box.textContent = '';
@@ -4528,7 +4637,7 @@
     const before = draft.a + ',' + draft.b;
     do { draft.a = randInt(ADJ.length); draft.b = randInt(NOUN.length); } while (draft.a + ',' + draft.b === before);
     draft.nm = '';
-    const auto = ADJ[draft.a] + ' ' + NOUN[draft.b];
+    const auto = ADJ[draft.a] + NSEP + NOUN[draft.b];
     $('introNickInput').value = auto;
     $('nickHint').textContent = '숲 별명 ‘' + auto + '’ · 직접 지어도 돼요';
     $('nickHint').classList.remove('err');
@@ -4536,7 +4645,7 @@
   });
   $('introEnter').addEventListener('click', () => {
     const typed = $('introNickInput').value.trim();
-    const autoName = ADJ[draft.a] + ' ' + NOUN[draft.b];
+    const autoName = ADJ[draft.a] + NSEP + NOUN[draft.b];
     // 입력칸을 자동 별명 그대로 두면 커스텀 이름으로 저장하지 않아요(모습을 바꾸면 함께 바뀌도록)
     const nm = (typed && typed !== autoName) ? typed : '';
     if (nm) {
@@ -4568,7 +4677,7 @@
     measure();
     buildScene();
     spawnNpc();
-    spawnResidents();
+    spawnResidents(); loadDew();
     spawnCritters();
     me.el = makePerson(look(), true);
     peopleEl.appendChild(me.el);
@@ -4608,7 +4717,7 @@
     setInterval(() => { if (!document.hidden) refreshState(false); }, 20000);
 
     // 시험용 창(개발자가 확인할 때만 사용)
-    window.__ms = { moonInfo, tonightConsts, openResearch, goTool, showWelcome, hideWelcome, setToolsOpen, RESEARCH, openAwe, closeAwe, openWorry, renderWorry, resolveWorry, worries, doKind, renderKindCards, runThink, me, others, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
+    window.__ms = { moonInfo, tonightConsts, openResearch, goTool, showWelcome, hideWelcome, setToolsOpen, RESEARCH, openAwe, closeAwe, openWorry, renderWorry, resolveWorry, worries, doKind, renderKindCards, runThink, me, others, dews: () => dews, dewSpawn, dewWater, state, wallet, critters, sg, goTo, warpTo, enterZone, openReading, openTemple, openGarden, mg, waterGarden, renderAll, openGift, renderSkyWishes, openPeek, setWide, get zoom() { return zoom; }, gifts: () => gifts, nearGift: () => nearGift, setBreathMode, openCounsel, RESIDENTS, nearRes: () => nearRes, refundItem, nextFloor, temple: () => tp, startBreath, pickMood, pickFeel, moodLog: () => moodLog(), tapToday, keys, earn, climb, sendEmote, applyTime, applySeason, openLinks, openMusic, openSeason, chooseMusic, flySanta, submitLink, linkForm, refreshState, renderBoard, get season() { return season; }, get musicChoice() { return musicChoice; }, get cam() { return cam; }, get myKey() { return myKey; }, get nearPerson() { return nearPerson; } };
   }
   start();
 })();

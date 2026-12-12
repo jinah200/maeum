@@ -6,22 +6,34 @@
  * ============================================================ */
 (function () {
   'use strict';
-  var q = (location.search.match(/[?&]lang=(en|ko)\b/) || [])[1];
+  var q = (location.search.match(/[?&]lang=(en|ko|nan)\b/) || [])[1];
   var saved = null;
   try { saved = localStorage.getItem('ms_lang'); } catch (e) { /* 없음 */ }
-  if (saved !== 'en' && saved !== 'ko') saved = null;
+  if (saved !== 'en' && saved !== 'ko' && saved !== 'nan') saved = null;
   var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'ko';
-  var lang = q || saved || (/^ko/i.test(nav) ? 'ko' : 'en');
+  // 한국어 브라우저 → 한국어, 대만(번체)·台語 브라우저 → 台語, 그 밖 → English
+  var lang = q || saved || (/^ko/i.test(nav) ? 'ko' : /^(nan|zh-(TW|Hant))/i.test(nav) ? 'nan' : 'en');
   if (q) { try { localStorage.setItem('ms_lang', q); } catch (e) { /* 없음 */ } }
 
   var HAN = /[가-힣ㄱ-ㅎㅏ-ㅣ]/;
   var cache = new Map();
+  var LOCALE = { ko: 'ko-KR', en: 'en-US', nan: 'zh-TW' };
   var I = window.I18N = {
     lang: lang,
     en: lang === 'en',
+    nan: lang === 'nan',
+    tx: lang !== 'ko',
+    loc: LOCALE[lang],
     dict: {},
     pats: [],
-    L: function (ko, en) { return I.en && en != null ? en : ko; },
+    // L(한국어, English): 영어는 English, 台語는 사전에서 찾고 없으면 English
+    L: function (ko, en, nan) {
+      if (I.lang === 'ko') return ko;
+      if (I.en) return en != null ? en : ko;
+      if (nan != null) return nan;
+      if (Array.isArray(ko)) return ko.map(function (k, i) { return pickNan(k, en && en[i]); });
+      return pickNan(ko, en);
+    },
     add: function (d) { for (var k in d) I.dict[k] = d[k]; cache.clear(); },
     tr: tr,
     setLang: function (l) {
@@ -31,10 +43,15 @@
       location.replace(u.toString());
     },
   };
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === 'nan' ? 'nan-Hant-TW' : lang;
+  function pickNan(ko, en) {
+    if (typeof ko !== 'string') return ko;
+    var t = tr(ko);
+    return HAN.test(t) && en != null ? en : t;
+  }
 
   function tr(s) {
-    if (!I.en || !s || typeof s !== 'string' || !HAN.test(s)) return s;
+    if (!I.tx || !s || typeof s !== 'string' || !HAN.test(s)) return s;
     var c = cache.get(s);
     if (c !== undefined) return c;
     var r = tr0(s);
@@ -87,24 +104,49 @@
     return s;
   }
 
-  /* ---------- 언어 버튼 (위쪽 EN/한국어 · 처음 화면) ---------- */
+  /* ---------- 언어 고르기 (위쪽 버튼 · 처음 화면) ---------- */
+  var LANGS = [['ko', '한국어', '한'], ['en', 'English', 'EN'], ['nan', '台語', '台']];
   function wire() {
-    var other = I.en ? 'ko' : 'en';
     var top = document.getElementById('langBtn');
     if (top) {
-      top.textContent = I.en ? 'KO' : 'EN';
-      var lbl = I.en ? '한국어로 보기' : 'View in English'; top.title = lbl; top.setAttribute('aria-label', lbl);
-      top.addEventListener('click', function () { I.setLang(other); });
+      var cur = LANGS.filter(function (x) { return x[0] === I.lang; })[0];
+      top.textContent = '🌐 ' + cur[2];
+      top.title = '한국어 · English · 台語'; top.setAttribute('aria-label', top.title);
+      var menu = document.createElement('div');
+      menu.className = 'lang-menu'; menu.hidden = true; menu.setAttribute('data-notr', '');
+      LANGS.forEach(function (x) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = x[1]; if (x[0] === I.lang) b.className = 'on';
+        b.addEventListener('click', function (e) { e.stopPropagation(); if (x[0] !== I.lang) I.setLang(x[0]); else menu.hidden = true; });
+        menu.appendChild(b);
+      });
+      top.parentNode.appendChild(menu);
+      top.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var r = top.getBoundingClientRect();
+        menu.style.top = Math.round(r.bottom + 6) + 'px';
+        menu.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
+        menu.hidden = !menu.hidden;
+      });
+      document.addEventListener('pointerdown', function (e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== top) menu.hidden = true; });
     }
     var intro = document.getElementById('introLang');
     if (intro) {
-      intro.textContent = I.en ? '🌐 한국어' : '🌐 English';
-      intro.addEventListener('click', function () { I.setLang(other); });
+      var row = document.createElement('div');
+      row.className = 'intro-langs'; row.setAttribute('data-notr', '');
+      LANGS.forEach(function (x) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'intro-lang' + (x[0] === I.lang ? ' on' : ''); b.textContent = (x[0] === I.lang ? '✓ ' : '🌐 ') + x[1];
+        b.addEventListener('click', function () { if (x[0] !== I.lang) I.setLang(x[0]); });
+        row.appendChild(b);
+      });
+      intro.replaceWith(row);
+      row.id = 'introLang';
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 
-  if (!I.en) return;
+  if (!I.tx) return;
 
   /* ---------- 화면 글자 바꾸기 ---------- */
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
