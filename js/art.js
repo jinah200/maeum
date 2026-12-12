@@ -279,6 +279,13 @@
     { name: '민들레', color: '#ffe066' },
     { name: '벚꽃', color: '#ffc4d6' },
     { name: '동백', color: '#e2445c' },
+    { name: '장미', color: '#e8435a' },
+    { name: '라벤더', color: '#a88be0' },
+    { name: '무궁화', color: '#f29bc6' },
+    { name: '개나리', color: '#ffd23f' },
+    { name: '국화', color: '#f6a63a' },
+    { name: '나팔꽃', color: '#7e8ff0' },
+    { name: '진달래', color: '#ee6fb0' },
   ];
   function flower(f) {
     const stem = '<path d="M12 32 Q11 24 12 16" stroke="#62a54f" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M12 26 Q5 22 4 27 Q8 30 12 27 Z" fill="#7cc062"/>';
@@ -290,6 +297,13 @@
     else if (f === 4) head = [0, 72, 144, 216, 288].map((a) => `<ellipse rx="3.3" ry="5.4" transform="translate(12 10) rotate(${a}) translate(0 -5)" fill="#f7a8d8"/>`).join('') + '<circle cx="12" cy="10" r="2.4" fill="#ffd34e"/>';
     else if (f === 6) head = [0, 72, 144, 216, 288].map((a) => `<path d="M0 0 Q-3.6 -3 -2.4 -6.6 L0 -5.6 L2.4 -6.6 Q3.6 -3 0 0 Z" transform="translate(12 10) rotate(${a}) scale(1.05)" fill="#ffc4d6" stroke="#f7a3bd" stroke-width=".4"/>`).join('') + '<circle cx="12" cy="10" r="1.8" fill="#f27a9a"/>' + [0, 72, 144, 216, 288].map((a) => `<circle r=".7" transform="translate(12 10) rotate(${a + 36}) translate(0 -2.8)" fill="#e2557c"/>`).join('');
     else if (f === 7) head = [0, 72, 144, 216, 288].map((a) => `<ellipse rx="3.6" ry="4.6" transform="translate(12 10) rotate(${a}) translate(0 -3.6)" fill="#e2445c"/>`).join('') + [36, 108, 180, 252, 324].map((a) => `<ellipse rx="2.4" ry="3.2" transform="translate(12 10) rotate(${a}) translate(0 -2.2)" fill="#c8324b"/>`).join('') + '<circle cx="12" cy="10" r="2.6" fill="#ffd34e"/>';
+    else if (f === 8) head = '<circle cx="12" cy="10" r="6.4" fill="#e8435a"/><path d="M8 9 Q12 4 16 9 Q15 14 12 14 Q8.6 14 8 9 Z" fill="#d22f48"/><path d="M10 10 Q12 7 14 10 Q13 12.4 12 12.4 Q10.6 12.4 10 10 Z" fill="#b8213a"/><path d="M11.2 10 Q12 8.8 12.8 10" stroke="#ff8a9b" stroke-width=".7" fill="none"/><path d="M6.4 12 Q4 9 6.6 6.6 M17.6 12 Q20 9 17.4 6.6" stroke="#c22a42" stroke-width="1" fill="none"/>';
+    else if (f === 9) head = '<path d="M12 18 L12 2" stroke="#62a54f" stroke-width="1.4"/>' + [[12, 3], [10.6, 5.4], [13.4, 5.4], [10.4, 8], [13.6, 8], [10.6, 10.6], [13.4, 10.6], [10.8, 13.2], [13.2, 13.2], [12, 15.4]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.6" ry="1.9" fill="${y < 7 ? '#c3a6f2' : '#a88be0'}"/>`).join('');
+    else if (f === 10) head = [0, 72, 144, 216, 288].map((a) => `<ellipse rx="3.6" ry="5.2" transform="translate(12 10) rotate(${a}) translate(0 -4.6)" fill="#f29bc6"/>`).join('') + [0, 72, 144, 216, 288].map((a) => `<path d="M0 0 L0 -3.6" transform="translate(12 10) rotate(${a})" stroke="#c42a6a" stroke-width="1.4" stroke-linecap="round"/>`).join('') + '<circle cx="12" cy="10" r="1.9" fill="#c42a6a"/><path d="M12 10 L12 4.6" stroke="#fff3c0" stroke-width="1.1"/>';
+    else if (f === 11) head = [45, 135, 225, 315].map((a) => `<ellipse rx="1.8" ry="5.4" transform="translate(12 10) rotate(${a}) translate(0 -4.6)" fill="#ffd23f"/>`).join('') + '<circle cx="12" cy="10" r="1.6" fill="#e8a915"/>';
+    else if (f === 12) head = Array.from({ length: 18 }, (_, i) => `<ellipse rx="1.1" ry="5.6" transform="translate(12 10) rotate(${i * 20}) translate(0 -4.8)" fill="#f6a63a"/>`).join('') + Array.from({ length: 12 }, (_, i) => `<ellipse rx="1" ry="3.6" transform="translate(12 10) rotate(${i * 30 + 10}) translate(0 -2.8)" fill="#ffc35c"/>`).join('') + '<circle cx="12" cy="10" r="1.8" fill="#e08a1e"/>';
+    else if (f === 13) head = '<circle cx="12" cy="10" r="6.6" fill="#7e8ff0"/><circle cx="12" cy="10" r="4.4" fill="#9aa8f6"/>' + [0, 72, 144, 216, 288].map((a) => `<path d="M0 0 L0 -6.4" transform="translate(12 10) rotate(${a})" stroke="#c7cffb" stroke-width=".9"/>`).join('') + '<circle cx="12" cy="10" r="2.2" fill="#fff"/><circle cx="12" cy="10" r="1" fill="#f6e08a"/>';
+    else if (f === 14) head = [0, 72, 144, 216, 288].map((a) => `<path d="M0 0 Q-4.4 -3 -3 -6.8 Q0 -7.8 3 -6.8 Q4.4 -3 0 0 Z" transform="translate(12 10) rotate(${a})" fill="#ee6fb0"/>`).join('') + '<circle cx="11" cy="6.2" r=".6" fill="#b2316f"/><circle cx="12.6" cy="5.6" r=".6" fill="#b2316f"/><circle cx="13.6" cy="6.8" r=".5" fill="#b2316f"/>' + [-30, -10, 10, 30].map((a) => `<path d="M0 0 L0 -4.8" transform="translate(12 10) rotate(${a})" stroke="#c94b8c" stroke-width=".6"/><circle r=".7" transform="translate(12 10) rotate(${a}) translate(0 -5)" fill="#ffe27a"/>`).join('');
     else head = '<circle cx="12" cy="10" r="6.5" fill="#ffe066"/><circle cx="12" cy="10" r="4" fill="#ffd23f"/>';
     return `<svg viewBox="0 0 24 34" aria-hidden="true">${stem}${head}</svg>`;
   }

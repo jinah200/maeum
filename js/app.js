@@ -923,7 +923,7 @@
     if (typeof w === 'string') return { id: '', text: w, kind: KIND_HOPE, empathy: 0, cat: 0, at: 0 };
     return { id: String(w.id || ''), text: String(w.text || w.content || ''), kind: normKind(w.kind), empathy: Number(w.empathy) || 0, cat: clamp(w.cat | 0, 0, 7), at: Number(w.at) || 0 };
   }
-  const normFlower = (f) => ({ f: clamp(f.f | 0, 0, 5), x: clamp(+f.x || 0, 0, 100), y: clamp(+f.y || 0, 0, 100) });
+  const normFlower = (f) => ({ f: clamp(f.f | 0, 0, A.FLOWERS.length - 1), x: clamp(+f.x || 0, 0, 100), y: clamp(+f.y || 0, 0, 100) });
   function normLink(l) {
     if (!l || !l.url) return null;
     return { id: String(l.id || ''), url: String(l.url), purpose: clamp(l.purpose | 0, 0, 3),
@@ -937,7 +937,7 @@
   }
   function normThanks(x) {
     if (!x || !x.text) return null;
-    return { id: String(x.id || ''), text: String(x.text), nick: String(x.nick || ''), k: clamp(x.k | 0, 0, 2), f: clamp(x.f | 0, 0, 7), emp: Number(x.emp) || 0, at: Number(x.at) || 0 };
+    return { id: String(x.id || ''), text: String(x.text), nick: String(x.nick || ''), k: clamp(x.k | 0, 0, 2), f: clamp(x.f | 0, 0, A.FLOWERS.length - 1), emp: Number(x.emp) || 0, at: Number(x.at) || 0 };
   }
   function loadLocal() {
     let L = store.get('ms_local', null);
@@ -1056,22 +1056,28 @@
       layer.appendChild(wrap);
     }
   }
+  // 숲 화면의 꽃밭: 함께 꽃밭 꽃 + 모두의 정원 꽃(누구나 봐요) + 나의 정원 꽃(내 화면에만)
+  const hash01 = (str, salt) => { let h = 2166136261 ^ salt; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
   function renderGardenBed() {
     const bed = $('gardenBed'), g = zoneById('garden');
     bed.textContent = '';
-    // 모두가 심은 꽃이 숲에 그대로 피어요 — 누구나 지나가며 볼 수 있어요
-    const W0 = 600 * lmScale, D0 = 64 * lmScale;
-    state.flowers.slice(-180).forEach((f, i) => {
-      const e = el('div', 'gflower', A.flower(f.f));
-      e.style.left = (g.x - W0 / 2 + f.x / 100 * W0).toFixed(0) + 'px';
-      e.style.top = (bandTop + 14 * lmScale - (1 - f.y / 100) * D0).toFixed(0) + 'px';
-      e.style.zIndex = String(3 + Math.round(f.y / 10));
+    const W0 = 640 * lmScale, D0 = 70 * lmScale;
+    const put = (html, xp, yp, cls, i) => {
+      const e = el('div', 'gflower' + (cls ? ' ' + cls : ''), html);
+      e.style.left = (g.x - W0 / 2 + xp / 100 * W0).toFixed(0) + 'px';
+      e.style.top = (bandTop + 16 * lmScale - (1 - yp / 100) * D0).toFixed(0) + 'px';
+      e.style.zIndex = String(3 + Math.round(yp / 10));
       e.style.animationDelay = (-(i % 7) * 0.5) + 's, 0s';
       bed.appendChild(e);
-    });
+    };
+    state.flowers.slice(-160).forEach((f, i) => put(A.flower(f.f), f.x, f.y, '', i));
+    state.thanks.slice(0, 60).forEach((x, i) => put(A.flower(x.f), 4 + hash01(x.id || String(i), 7) * 92, 10 + hash01(x.id || String(i), 13) * 60, 'thx', i));
+    const mine = mg.plants.slice(-16);
+    mine.forEach((p, i) => put(A.plant(p.f, Math.min(3, p.g | 0)), 6 + (i + 0.5) * (88 / Math.max(mine.length, 1)), 92 + (i % 2) * 6, 'mine', i));
+    const total = state.flowers.length + state.thanks.length;
     const sign = el('button', 'bed-sign');
     sign.type = 'button';
-    sign.innerHTML = '<b>🌷 ' + esc(L('모두의 꽃밭', 'Everyone’s flowerbed')) + '</b><small>' + esc(L('함께 심은 꽃 ' + state.flowers.length + '송이 · 눌러서 보기', state.flowers.length + ' flowers · tap to see')) + '</small>';
+    sign.innerHTML = '<b>🌷 ' + esc(L('모두의 꽃밭', 'Everyone’s flowerbed')) + '</b><small>' + esc(L('모두가 피운 꽃 ' + total + '송이' + (mine.length ? ' · 내 꽃 ' + mine.length + '송이' : '') + ' · 눌러서 보기', total + ' flowers' + (mine.length ? ' · ' + mine.length + ' mine' : '') + ' · tap to see')) + '</small>';
     sign.style.left = (g.x - W0 / 2 - 20 * lmScale).toFixed(0) + 'px';
     sign.style.top = (bandTop - 22 * lmScale).toFixed(0) + 'px';
     bed.appendChild(sign);
@@ -1289,6 +1295,8 @@
     if (e.target.closest('.npc')) { npcTalk(); return; }
     const resEl = e.target.closest('.resident, .human-npc');
     if (resEl) { const r = RESIDENTS.find((x) => x.el === resEl); if (r) openCounsel(r); return; }
+    if (e.target.closest('#gardenBed .gflower.mine')) { openGarden('mine'); return; }
+    if (e.target.closest('#gardenBed .gflower.thx')) { openGarden('all'); return; }
     if (e.target.closest('#gardenBed .bed-sign, #gardenBed .gflower')) { openGarden('shared'); return; }
     const lm = e.target.closest('.landmark');
     if (lm) { goTo(lm.dataset.zone, true); return; }
@@ -2048,6 +2056,8 @@
     if (typeof layout === 'function') setTimeout(layout, 30);
   }
   setToolsOpen(!!store.get('ms_tools', 0));
+  // 아래 메뉴를 끝까지 밀면 › 표시를 감춰요
+  { const tr = $('dockTrack'); const chk = () => document.body.classList.toggle('dock-end', tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 4); tr.addEventListener('scroll', chk, { passive: true }); window.addEventListener('resize', chk); setTimeout(chk, 500); }
   // 아래 메뉴 높이만큼 ‘들어가기’ 버튼을 올려요
   const setDockH = () => document.documentElement.style.setProperty('--dockH', $('controls').offsetHeight + 'px');
   setDockH();
@@ -2176,7 +2186,7 @@
     $('aweConsts').textContent = ''; $('aweCap').textContent = ''; $('aweCap').classList.remove('show');
     const mi = moonInfo(), mb = $('aweMoon');
     mb.innerHTML = '<svg viewBox="0 0 100 100">' + moonSVG(mi.f, 44) + '</svg><span>' + L('오늘의 달 · ', 'Tonight’s moon · ') + mi.name + '</span>';
-    mb.hidden = mi.illum < 0.03;
+    mb.hidden = false;
     $('aweOverlay').hidden = false;
     const cs = tonightConsts(), mo = new Date().getMonth() + 1;
     aweTimers.push(setTimeout(() => { $('aweCap').textContent = '🔭 ' + L('지금(' + mo + '월) 한국 밤하늘에서 볼 수 있는 별자리가 하나씩 떠올라요. 별자리를 누르면 이야기가 나와요.', 'Constellations you can see in Korea’s night sky this month will appear one by one. Tap one to read its story.'); $('aweCap').classList.add('show'); }, 1200));
@@ -2231,21 +2241,35 @@
     let d;
     if (f < 0.5) d = 'M' + top + ' A' + R + ' ' + R + ' 0 0 1 ' + bot + ' A' + rx.toFixed(2) + ' ' + R + ' 0 0 ' + (f < 0.25 ? 0 : 1) + ' ' + top;
     else d = 'M' + top + ' A' + R + ' ' + R + ' 0 0 0 ' + bot + ' A' + rx.toFixed(2) + ' ' + R + ' 0 0 ' + (f > 0.75 ? 1 : 0) + ' ' + top;
-    return '<defs><radialGradient id="mg" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#f1e4bd"/></radialGradient></defs>' +
-      '<circle cx="50" cy="50" r="' + R + '" fill="rgba(200,210,235,.13)"/>' +
-      '<path d="' + d + '" fill="url(#mg)"/>' +
+    const gid = 'mg' + (++moonSVG.n);
+    return '<defs><radialGradient id="' + gid + '" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#f1e4bd"/></radialGradient></defs>' +
+      '<circle cx="50" cy="50" r="' + R + '" fill="rgba(215,224,245,.22)" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>' +
+      '<path d="' + d + '" fill="url(#' + gid + ')"/>' +
       '<circle cx="40" cy="38" r="5" fill="rgba(190,175,140,.25)"/><circle cx="58" cy="60" r="7" fill="rgba(190,175,140,.2)"/><circle cx="62" cy="34" r="3.5" fill="rgba(190,175,140,.22)"/>';
   }
+  moonSVG.n = 0;
   function renderMoon() {
     const m = moonInfo(), box = $('moon');
     box.querySelector('svg').innerHTML = moonSVG(m.f, 44);
     box.querySelector('.moon-name').textContent = '🌙 ' + m.name;
-    box.classList.toggle('hidden-moon', m.illum < 0.03);
+    box.classList.toggle('new-moon', m.illum < 0.03);
+    renderClock();
     $('moonGlow').style.setProperty('--mglow', (0.25 + 0.75 * m.illum).toFixed(2));
     return m;
   }
+  // 지금 시각 + 오늘의 달 (하늘 위 작은 알림)
+  function renderClock() {
+    const c = $('skyClock'); if (!c) return;
+    const d = new Date(), m = moonInfo();
+    const DN = ['일', '월', '화', '수', '목', '금', '토'];
+    const time = I18.en ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+    const date = I18.en ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', weekday: 'short' }) : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DN[d.getDay()] + ')';
+    c.innerHTML = '<span class="sc-time">🕐 ' + esc(date) + ' <b>' + esc(time) + '</b></span><span class="sc-moon"><svg viewBox="0 0 100 100">' + moonSVG(m.f, 44) + '</svg>' + esc(L('오늘의 달 · ', 'Moon · ') + m.name) + '</span>';
+    c.title = L('오늘 한국에서 보이는 달 모양이에요', 'The moon shape seen in Korea today');
+  }
   renderMoon();
   setInterval(renderMoon, 10 * 60 * 1000);
+  setInterval(renderClock, 15 * 1000);
 
   /* ----- 하늘 올려다보기 별자리 (지금 달에 한국 밤하늘에서 보이는 것) ----- */
   const CONSTS = [
@@ -2986,7 +3010,7 @@
   const FLOWER_COST = 3;
   (function buildSeeds() {
     const row = $('seedRow');
-    A.FLOWERS.slice(0, 6).forEach((f, i) => {
+    A.FLOWERS.forEach((f, i) => {
       const b = el('button', 'seed' + (i === 0 ? ' on' : ''), A.flower(i) + f.name);
       b.type = 'button';
       b.addEventListener('click', () => { seedPick = i; row.querySelectorAll('.seed').forEach((x, j) => x.classList.toggle('on', j === i)); });
@@ -3059,7 +3083,7 @@
   const STAGE_NAME = ['🌰 씨앗', '🌱 새싹', '🌷 꽃봉오리', '🌸 활짝 핀 꽃'];
   const STAGE_NEXT = ['싹이 터요', '꽃봉오리가 맺혀요', '꽃이 피어요'];
   let gardenTab = 'shared', mgPage = 0, mgKind = 0, mgSeed = 0, mgSel = null, savorTimer = null, mgDiaryKind = -1;
-  function saveMg() { store.set('ms_garden', mg); }
+  function saveMg() { store.set('ms_garden', mg); if (typeof renderGardenBed === 'function' && bandTop) renderGardenBed(); }
   const mgYesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); };
   function mgTodayCount() { return mg.plants.filter((p) => p.day === today()).length; }
   function mgBloomed() { return mg.plants.filter((p) => p.g >= 3).length; }

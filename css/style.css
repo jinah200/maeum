@@ -1786,3 +1786,41 @@ body.wide-view .talker .talk-label { transform: translateX(-50%) scale(1.25); tr
 .bed-sign b { font-family: Jua, sans-serif; font-weight: 400; font-size: .86rem; color: #a2486a; white-space: nowrap; }
 .bed-sign small { font-size: .66rem; color: #8e6a77; white-space: nowrap; }
 .bed-sign::after { content: ''; position: absolute; left: 50%; bottom: -16px; width: 4px; height: 14px; margin-left: -2px; background: #b98a63; border-radius: 2px; }
+
+/* ===== v28 — 시계 · 오늘의 달 · 꽃 고르기 · 화면 잘림 ===== */
+.sky-clock { position: relative; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; width: max-content; max-width: 94vw; margin: 6px auto 0; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, .78); box-shadow: 0 3px 10px rgba(40, 70, 120, .14); color: #34506b; font-size: .8rem; pointer-events: none; }
+.sky-clock b { font-size: .92rem; color: #24405c; }
+.sc-moon { display: inline-flex; align-items: center; gap: 4px; }
+.sc-moon svg { width: 18px; height: 18px; border-radius: 50%; background: #2c3a62; }
+body.t-night .sky-clock { background: rgba(30, 40, 70, .62); color: #dfe6fa; }
+body.t-night .sky-clock b { color: #fff; }
+@media (max-width: 560px) { .sky-clock { font-size: .7rem; padding: 3px 10px; gap: 2px 8px; } .sky-clock b { font-size: .8rem; } .sc-moon svg { width: 15px; height: 15px; } }
+/* 하늘의 달: 낮에도 잘 보이게, 삭 때는 테두리만 */
+.moon { opacity: .9; width: 74px; height: 74px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .6)); }
+.moon.new-moon { opacity: .55 !important; }
+.moon.hidden-moon { opacity: .9 !important; }
+@media (max-width: 560px) { .moon { width: 52px; height: 52px; } }
+/* 꽃 고르기: 옆으로 잘리지 않게 여러 줄 */
+.seed-row { flex-wrap: wrap; overflow: visible; justify-content: center; }
+.seed { width: 58px; }
+#gardenBed .gflower.thx { filter: saturate(.95); }
+#gardenBed .gflower.mine { width: 24px; height: 36px; }
+/* 탭 줄: 좁은 화면에서는 두 줄로 (옆으로 잘리지 않게) */
+.ltabs { flex-wrap: wrap; overflow: visible !important; justify-content: center; }
+@media (max-width: 560px) {
+  .modal .rtab { white-space: normal; line-height: 1.25; min-width: 0; word-break: keep-all; }
+  html[lang="en"] .modal .rtab { font-size: .7rem; }
+}
+/* 아래 메뉴(모바일): 버튼이 반쯤 잘려 보이지 않게 — 한 번에 5개씩 딱 맞게, 밀면 칸 단위로 멈춰요 */
+@media (max-width: 560px) {
+  .dock-track { scroll-snap-type: x mandatory; scroll-padding: 0 12px; justify-content: flex-start; gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .dock-btn { width: calc((100vw - 54px) / 5); scroll-snap-align: start; padding-left: 2px; padding-right: 2px; }
+  .dock-btn .dock-name { font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .dock-btn .dock-sub { font-size: .6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #controls { position: relative; }
+  #controls::after { content: '›'; position: absolute; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); width: 22px; height: 60px; display: grid; place-items: center; font-size: 1.3rem; font-weight: 700; color: #8a7a5a; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .92) 60%); pointer-events: none; border-radius: 12px 0 0 12px; }
+  body.dock-end #controls::after { opacity: 0; }
+}
+/* 낮의 달은 슬로건에 가리지 않게 오른쪽 하늘로 */
+body:not(.t-night) .moon { left: 84%; top: 27%; }
+@media (max-width: 560px) { body:not(.t-night) .moon { left: 86%; top: 31%; } #gardenBed .gflower { width: 30px; height: 42px; margin: -42px 0 0 -15px; } }

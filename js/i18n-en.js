@@ -599,6 +599,7 @@
     "마음이 편안해지는 잔잔한 클래식 피아노와 숲 소리가 있어요. 오래전에 만들어져 누구나 들을 수 있는 곡들이에요.": "Calm classical piano and forest sounds. These pieces are old enough that anyone can enjoy them freely.",
     "하고 싶은 말을 적어 보세요": "Type what you want to say", "하고 싶은 말": "What you want to say", "보내기": "Send",
     "🔒 대화는 저장되지 않아요 · 마을 친구는 미리 정해 둔 말로 대답해요 · 이름·연락처는 적지 않아요": "🔒 Chats aren’t saved · village friends answer with pre-written replies · don’t share names or contact info",
+    "장미": "Rose", "라벤더": "Lavender", "무궁화": "Rose of Sharon", "개나리": "Forsythia", "국화": "Chrysanthemum", "나팔꽃": "Morning glory", "진달래": "Azalea",
     /* ---------- 서버 안내 ---------- */
     "고칠 수 없는 글이에요.": "This post can't be edited.",
     "고칠 수 없는 링크예요.": "This link can't be edited.",

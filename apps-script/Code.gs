@@ -202,7 +202,7 @@ const PRESENCE_MAX = 80;
 const WORLD_W = 6380;
 const ZONES = ['', 'plaza', 'reading', 'shop', 'links', 'tree', 'spring', 'lantern', 'garden', 'pond', 'rain', 'stair', 'temple', 'hill'];
 // 화면(app.js)의 목록 길이와 같아야 합니다
-const N = { ADJ: 16, NOUN: 16, SKIN: 5, HAIR: 8, STYLE: 6, OUTFIT: 8, TYPE: 4, ACC: 14, PET: 7, EMO: 6, FLOWER: 6, MOOD: 6, CAT: 8, GFLOWER: 8 };
+const N = { ADJ: 16, NOUN: 16, SKIN: 5, HAIR: 8, STYLE: 6, OUTFIT: 8, TYPE: 4, ACC: 14, PET: 7, EMO: 6, FLOWER: 15, MOOD: 6, CAT: 8, GFLOWER: 15 };
 const TZ = 'Asia/Seoul';
 
 // 화면의 금칙어 목록(badwords.js)과 같게 맞춰 두었습니다. 필요하면 둘 다 늘리세요.
